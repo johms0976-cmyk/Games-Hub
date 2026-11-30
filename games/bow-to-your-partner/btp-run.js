@@ -83,7 +83,8 @@
   };
   // three more gangs an act (2026-10-30), dressed from the figures already baked
   GANGS[1].push(['The Saddle Thieves', 'gJdr2', 'gJcp1'], ['The Widow and Her Boy', 'gQsal', 'gJrh2'], ['The Blacksmith Brothers', 'gKbb', 'gKmb1']);
-  GANGS[2].push(['The Pullman Porters', 'gJmc2', 'gJbk1'], ['Two Oil Speculators', 'gKcb2', 'gKgb1'], ['The Lady Gamblers', 'gQlou', 'gQmags']);
+  // (2026-11-30, act1-end DRAFT-2 S9: a real, badly paid workforce was a misfire as a villain gang)
+  GANGS[2].push(['The New Conductors', 'gJmc2', 'gJbk1'], ['Two Oil Speculators', 'gKcb2', 'gKgb1'], ['The Lady Gamblers', 'gQlou', 'gQmags']);
   GANGS[3].push(['The Pie-eating Champions', 'gKpj', 'gKpf1'], ['Two Lemonade Sellers', 'gQpj', 'gJsn2'], ['The Ferris Wheel Men', 'gJcbk', 'gKsg2']);
   /* Gang manners (2026-11-02, the third review's "the gangs still play alike"): every Card-table gang and Duel pair
      has a way of playing, named on its poster. Cycled through each act's list, so a map shows a mix. */
@@ -356,6 +357,12 @@
   Object.assign(QUIPS, {
     getaway: { horse: 'Finally, something I\u2019m built for. Hold on to your hat. And your cards. And me.',
                nan: 'I haven\u2019t chased a man this fast since 1831, dear. Married him, too.' },
+    // Act I's escape has its own (2026-11-30, act1-end DRAFT-2 \u00a74.2), so the Fair's Getaway keeps the line above
+    escape: { horse: 'Running for the gate. Saves us dragging them.',
+              nan: 'Pump, dear. I\u2019ve outlived slower men.',
+              showboat: 'The chase scene, folks! Hold your applause till we catch them.',
+              sharp: 'Two lengths, two stretches. We need both, or no strongbox.',
+              quiet: '(The Quiet One rolls up both sleeves and takes the handle.)' },
     mystery: { horse: 'A question mark. The last time I walked toward one of those, it was a barn fire.',
                nan: 'A surprise, dear. At my age they\u2019re either a party or a funeral.',
                showboat: 'Mystery! Intrigue! Possibly a trapdoor. I\u2019ll go first. No, you go first.' },
@@ -377,7 +384,7 @@
     const n = L.pos && L.map && L.map.floors ? mapNode(L, L.pos) : null;
     const when = L.kind === 'bank' ? 'bank' : L.act === 2 && n && n.lane === 'roof' && (L.kind === 'dance' || L.kind === 'elite') ? 'roof'
       : L.act === 1 && L.kind === 'elite' ? 'duel' : L.act === 2 && (L.kind === 'dance' || L.kind === 'elite') ? 'train' : L.act === 3 && L.kind === 'dance' ? 'fair' : null;
-    return (L.kind !== 'chase' && L.revealed && L.revealed === L.pos ? takeQuip(L, 'mystery') : null) || takeQuip(L, L.kind === 'chase' ? 'getaway' : when);
+    return (L.kind !== 'chase' && L.revealed && L.revealed === L.pos ? takeQuip(L, 'mystery') : null) || takeQuip(L, L.kind === 'chase' ? (L.chase && L.chase.escape ? 'escape' : 'getaway') : when);
   }
   function taunt(L) {
     const pool0 = L.foe && L.foe.ghost ? TAUNTS.ghost : L.mode === 'standard' ? TAUNTS[(L.std && L.std.id) || 'regulars'] || TAUNTS.regulars : L.kind === 'contest' && L.contest ? TAUNTS[L.contest.id] : L.kind === 'boss' ? TAUNTS[L.boss] || TAUNTS.elite : TAUNTS[L.kind] || TAUNTS.dance;
@@ -468,9 +475,14 @@
               hint: 'In diamonds or hearts they hold both bowers. In no trumps their Jacks are just Jacks; the Joker beats them either way.' },
     sharps: { name: 'The Card Sharps', short: 'Sharps', act: 2, look: ['pKX', 'pKX'], hp: 400, hit: 2, rule: 'They can see your seeded cards, and hunt them.',
               revenge: 'Cousins of the Twins, by the look of the noses. Every carriage up ahead seems to be family.',
+              // a CON RAIL story's poster (2026-11-30, act1-end DRAFT-2 §4.11): the passengers are convicts now
+              con: 'Cousins of the Twins, by the look of the noses. Every passenger up ahead has a stamped hand.',
+              tunnel: ['Ladies and gentlemen, this is your conductor speaking. Your previous conductor is in the luggage van. He’s comfortable.', 'And we brought our own cards. The black ones.'],
               hint: 'Lead your seeded cards when they can\u2019t be beaten, or let your partner cover them.' },
     hustlers: { name: 'The Hustlers', short: 'Hustlers', act: 2, look: ['pJY', 'pJY'], hp: 590, hit: 1.25, rule: 'They bid mis\u00e8re whenever they dare.',
               revenge: 'The Twins\u2019 big brothers. Every carriage up ahead seems to be family.',
+              con: 'The Twins\u2019 big brothers. Every passenger up ahead has a stamped hand.',
+              tunnel: ['Attention passengers: this train is under new management. We\u2019re new at management.', 'Spades and clubs, everybody! We smuggled them in our boots.'],
               hint: 'One trick sinks a mis\u00e8re: lead low and stay under their card. Or outbid them with a 6 to keep them out.' },
     // Act III's two evened out (2026-11-02, fights.js 1500 x 2 seed sets: Caller 77% -> 69%, Undertakers 57-60% -> 66-69%)
     caller: { name: 'The Caller', short: 'Caller', act: 3, look: ['sJK', 'sQD'], hp: 2110, hit: 2, rule: 'Before each hand he calls a figure that changes the rules, aimed at the cards you were dealt from your own.',
@@ -1052,7 +1064,7 @@
     if (caught) {
       L.gold += bounty;
       E.say(L, 'You catch ' + B.replace(/^The /, 'the ') + (c.escape ? ' short of the gate' : ' at the end of the line') + '! Their strongbox is yours: +' + bounty + ' gold.', 'gold');
-    } else if (c.escape) E.say(L, B + ' reach the gate first. Deputy Pettibone shuts it in their faces: “Gate’s shut, sir.” Caught anyway; their strongbox goes to the county.', 'objective');
+    } else if (c.escape) E.say(L, B + ' reach the gate first. Deputy Pettibone keeps it shut: “Gate’s shut, sir.” Caught anyway; their strongbox goes to the county.', 'objective');
     else E.say(L, B + ' get away ' + chaseRide(c).into.replace(/^(into|onto) /, 'down ') + ', strongbox and all.', 'objective');
     L.record = (L.record || []).concat({ act: L.act, level: L.level, kind: c.escape ? 'escape' : 'getaway', id: c.boss, stars: 0, won: caught, clean: caught && c.lost === 0 });
   }
@@ -2233,7 +2245,10 @@
     if (L.kind === 'boss') {
       stars = fast ? 3 : 2;
       gold = 100;
-      pay.push({ t: 'Bounty: ' + BOSS[L.boss].name.replace(/^The /, 'the ') + (halfPaid(L, L.boss) ? ', ' + HALF_PAID.paid + ' of ' + thousands(HALF_PAID.promised) + ' (' + (HALF_PAID.promised - HALF_PAID.paid) + ' more on delivery at Bower City)' : ''), g: gold });
+      // (2026-11-30, act1-end DRAFT-2 §4.7) the desk's own words: what's owed goes on the note under the ledger, and
+      // in a CON RAIL story the ore cart's gold is booked as county evidence (the Sheriff's word for all he keeps)
+      pay.push({ t: 'Bounty: ' + BOSS[L.boss].name.replace(/^The /, 'the ') + (halfPaid(L, L.boss) ? ', ' + HALF_PAID.paid + ' of ' + thousands(HALF_PAID.promised) : ''), g: gold });
+      if (halfPaid(L, L.boss) && L.euchre) pay.push({ t: 'Their ore cart: county evidence', g: 0 });
       E.say(L, BOSS[L.boss].name + ' are brought to justice!', 'objective');
       const lt = L.map && L.map.loot;
       if (lt && BUFFS[lt] && !L.buffs.includes(lt)) {
@@ -2544,7 +2559,7 @@
     const count = !L.daily ? ' A corner of it is marked' + (marked ? ': keep it and that\u2019s ' + Math.min(STRANGER.marks, marked + 1) + ' of ' + STRANGER.marks + '.' : '.') : '';
     if (!m || !m.runs) return ev.text + count;
     const who = m.lostTo ? (BOSS[m.lostTo] ? BOSS[m.lostTo].name : m.lostTo).replace(/^The /, 'the ') : null;
-    const where = ['', ' in Euchre-ka!', ' on the Westbound Express', ' at the County Fair'][m.lastAct | 0] || '';
+    const where = ['', ' in Euchre-ka!', ' on the prison train', ' at the County Fair'][m.lastAct | 0] || '';
     const last = m.lastWon ? 'Last time you rode the whole way and brought them in.' : who ? 'Last time ' + who + ' put you in the ground' + where + '.' : 'Last time didn\u2019t end well.';
     return 'The stranger in the string tie again. \u201cYou\u2019re back. ' + last + ' That makes ' + (m.runs + 1) + ' rides.\u201d He presses a card into your hand.' + count;
   }
@@ -2930,22 +2945,37 @@
       fight: 'The Quiet One taps the gang\u2019s health, then yours, then your bid. Our points hurt them, hand after hand. Theirs hurt us. A bid we miss hurts us. Nothing heals until it\u2019s over.',
       sun: ' At zero, no sun-up.' }
   };
+  // the Saloon tip in four more voices (2026-11-30, act1-end DRAFT-2 S7); Nan keeps the line it was written in
+  const SALOON_TIP = { horse: 'The Saloon. Both red Jacks are theirs, every hand. Bid no trumps and they’re just two Jacks with opinions.',
+    showboat: 'Top of the bill, folks! Both red Jacks, every hand. Bid no trumps and they’re supporting cast.',
+    sharp: 'Both red Jacks, every hand: a hundred percent. Bid no trumps and they’re bowers zero percent.',
+    quiet: '(The Quiet One holds up both red Jacks, points at the saloon, and writes NO TRUMPS on the bid slip.)' };
   function coach(L) {
     if (!L.tips) return null;
-    const tip = (id, text) => L.seen[id] ? null : { id, text: voice(L, text) };
-    const ph = L.phase;
+    // `cap`: a caption with no face, nobody's voice (CON RAIL's map, DRAFT-2 §4.13)
+    const tip = (id, text, cap) => L.seen[id] ? null : cap ? { id, text, cap: true } : { id, text: voice(L, text) };
+    const ph = L.phase, con = !!L.euchre && L.mode !== 'standard';
     if (ph === 'actstart' && L.act === 3) return tip('actstart3', 'The County Fair, dear: the little cards join in and we play the whole deck. A failed 10 no trumps can finish us, so bid carefully.');
+    // (2026-11-30) CON RAIL's card pick says it all itself (DRAFT-2 §4.12): its act-start tip is cut
+    if (ph === 'actstart' && L.act === 2 && con) return null;
     if (ph === 'actstart' && L.act === 2) return tip('actstart2', 'All aboard, dear. Spades and clubs join us on the train, and two of your cards come to you each hand. A black Jack is a bower when black is trumps.');
     // (2026-11-17, first-table DRAFT-2: the red deck, as [1.3] planned; bowers are taught in the hand)
     if (ph === 'actstart') return tip('actstart', (ACT1_TIPS[L.partner] || ACT1_TIPS.horse).actstart);
     if (ph === 'map' && reachable(L).includes('boss') && L.act === 2) return tip('boss2', 'Act II ends with the Card Sharps or the Hustlers. The Sharps can see the cards dealt to you from your own; the Hustlers bid mis\u00e8re all night, so lead low and stay under them.');
-    if (ph === 'map' && L.act === 2 && L.map.side && !reachable(L).includes('boss')) { const t = tip('hatch', 'Inside the carriages it’s quieter, dear; up on the roofs is where they fight. See the ladders? A carriage with a roof hatch lets us climb up or drop down as we go on to the next one.'); if (t) return t; }
-    if (ph === 'map') return reachable(L).includes('boss') ? (L.act === 1 ? tip('boss', 'That\u2019s the Saloon, dear, and the Twins are waiting in it. They always hold both red Jacks: bid no trumps and their Jacks are just Jacks.') : null) : tip('map', (ACT1_TIPS[L.partner] || ACT1_TIPS.horse).map);
+    if (ph === 'map' && L.act === 2 && L.map.side && !reachable(L).includes('boss')) { const t = con ? tip('hatch', 'Inside the carriages it’s quieter; up on the roofs is where they fight. See the ladders? A roof hatch lets you climb up or drop down to the next carriage.', true)
+      : tip('hatch', 'Inside the carriages it’s quieter, dear; up on the roofs is where they fight. See the ladders? A carriage with a roof hatch lets us climb up or drop down as we go on to the next one.'); if (t) return t; }
+    if (ph === 'map') return reachable(L).includes('boss') ? (L.act === 1 ? tip('boss', con && SALOON_TIP[L.partner] ? SALOON_TIP[L.partner] : 'That\u2019s the Saloon, dear, and the Twins are waiting in it. They always hold both red Jacks: bid no trumps and their Jacks are just Jacks.') : null) : tip('map', (ACT1_TIPS[L.partner] || ACT1_TIPS.horse).map);
     if (ph === 'water') { const t = tip('water', 'The train\u2019s taking on water, dear. Fill your canteen, or lend the fireman a hand with the wood for a few coins.'); if (t) return t; }
     if (ph === 'map' && hexed(L).length) { const t = tip('hex', 'A hex! Hexed cards are marked in red, and they hurt whoever holds them. The Doc at the Hotel can lift one.'); if (t) return t; }
     if (ph === 'reward') return tip('reward', 'A reward! An enhancement goes on a card you own and stays all run.');
     if (ph === 'bank') return L.bank.stage !== 'door' ? null : tip('bank', (L.act === 2 ? 'They\u2019re blowing the safe, dear! ' : 'Robbers, dear! ') + 'It’s one hand: make our bid or set theirs and we win. Lose, and they take ' + bankShare() + ' of your purse. Walking on by costs nothing.');
     if (ph === 'camp') return tip('camp', 'The Hotel: do one thing — shop, rest or polish a card. Cashing in health for gold is extra.');
+    // (2026-11-30, act1-end DRAFT-2 S2) the act's first black-trump hand with a red Jack in yours: why it's only a Jack
+    // now. Said whenever it first happens, past the first three fights (Act II always is)
+    if (ph === 'hand' && L.act === 2 && con && L.h && L.h.phase === 'play' && L.h.turn === 0 && (L.h.trump === 'S' || L.h.trump === 'C')) {
+      const red = L.h.hands[0].find(c => E.rankOf(c) === 'J' && (E.suitOf(c) === 'H' || E.suitOf(c) === 'D'));
+      if (red) { const t = tip('bower2', 'Your J' + E.SYM[E.suitOf(red)] + ' is just a Jack this hand. Black is trumps.'); if (t) return t; }
+    }
     if (ph !== 'hand' || L.levelsDone >= 3) return null;
     const h = L.h;
     if (L.foe && L.handNo === 1 && h.phase === 'bid') { const t = tip('fight', (ACT1_TIPS[L.partner] || ACT1_TIPS.horse).fight + (inside(L) ? (ACT1_TIPS[L.partner] || ACT1_TIPS.horse).sun : '')); if (t) return t; }

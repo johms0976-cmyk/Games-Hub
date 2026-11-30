@@ -63,7 +63,7 @@
   const ACTS = {
     1: { name: 'Euchre-ka!', suits: ['D', 'H'], low: { D: 9, H: 9 }, hand: 3, seeds: 1,
          bids: { 2: { D: 20, H: 30, NT: 40 }, 3: { D: 60, H: 80, NT: 100 } } },
-    2: { name: 'the Westbound Express', suits: SUITS, low: { S: 9, C: 9, D: 9, H: 9 }, hand: 6, seeds: 2,
+    2: { name: 'Con Rail', suits: SUITS, low: { S: 9, C: 9, D: 9, H: 9 }, hand: 6, seeds: 2,
          bids: { 4: { S: 20, C: 30, D: 40, H: 50, NT: 60 }, 5: { S: 80, C: 90, D: 100, H: 110, NT: 120 },
                  6: { S: 140, C: 150, D: 160, H: 170, NT: 180 } } },
     3: { name: 'the County Fair', suits: SUITS, low: { S: 5, C: 5, D: 4, H: 4 }, hand: 10, seeds: 3, bids: (() => {
