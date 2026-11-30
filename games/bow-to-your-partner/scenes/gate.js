@@ -95,6 +95,13 @@
     const ride = (to, palTo, ms, ease) => [{ go: 'you', to, ms, ease }].concat(ctx.pal ? [{ go: 'pal', to: palTo, ms, ease }] : []);
     const gy = M.gy, UP = 3400;
     const camp = M.camp || [44, gy + 236], mouth = [M.halt[0], gy - 40];
+    /* The way in's two shots (2026-12-01), framed by a screen's height in art px (ctx.view; a 375 x 667 phone's 333):
+       the gate shot holds the stockade at GATE_AT of the screen, so its top edge is `shotTop`, and you ride to `away`,
+       just past it (a rider from behind is hidden once his feet are 8 px over the edge); the crossroads shot holds
+       the start at START_AT (where afterGate keeps the camera), so you come in from `inY`, just under its foot. */
+    const VIEW = ctx.view > 0 ? ctx.view : 333, GATE_AT = 0.55, START_AT = 0.62, OFF = 3400;
+    const shotTop = gy - Math.round(GATE_AT * VIEW), away = [M.halt[0], shotTop - 14], awayPal = [M.pal[0], shotTop - 14];
+    const inY = Math.round(M.start[1] + (1 - START_AT) * VIEW + 44);
     const palStamp = [M.pal[0] + 22, M.pal[1] + 2];
     const book = { raise: 'pet', img: icon('buff_ledger'), hold: 850 };
     const doors = (how, ms) => [{ go: 'gl', to: [GT[how][0], GT.y], ms, ease: 'inout' }, { go: 'gr', to: [GT[how][1], GT.y], ms, ease: 'inout' }];
@@ -138,18 +145,34 @@
           { say: 'sher', text: 'My lucky card. It’s never lost.' },
           { say: 'pet', topper: true, text: 'He’s never played it.' }] }],
       /* It's yours (the user's own beat, 2026-11-13): "Remember son, Sun-up. Both Twins. And your Freedom." The law
-         steps out of the road, the gates open, you ride in under the sign to where the map has you start, and they
-         slowly close behind you, over "who was that?" / "A dead man, sir." Then they shut. */
+         steps out of the road and the gates open.
+         THE WAY IN (2026-12-01, the user's: "the player's horse goes through the gate, the gate shuts behind them, the
+         player walks off screen through the ruins. The Sheriff then asks who was that, and Pettibone says a dead man.
+         And then the player walks on screen and you have the ability to choose your path."). The first cut: the gate
+         shot holds the stockade at 0.55 of the screen with the ruins over it; you ride in from behind, up the street
+         and off its top edge, your partner a length behind; the gates shut after you (THUD) and the camera stays on
+         the law for "who was that?" / "A dead man, sir.". Then a CUT (an instant camera, never a pan: a pan would find
+         you waiting just out of shot) to the crossroads, where the map has you start at 0.62 of the screen, and you
+         ride in at its foot, up to it, and turn side on as the map draws you: the ways on are the map's own. The
+         short cut rides you straight up to the crossroads with the camera, the gates shutting behind you. */
       after: [{ give: 'sher', to: 'you', ms: 450, hold: 450 }].concat(
         last ? [{ say: 'sher', text: 'Remember, son. Sun-up. Both Twins. And your freedom.' }] : [],
-        [{ all: [{ go: 'pet', to: M.pet, ms: 800, face: 'm' }, { go: 'sher', to: M.sher, ms: 800, face: 'm' }] },
-          { all: doors('open', 1100).concat([{ sfx: 'CREEEAK', at: mouth, small: true }]) },
-          { all: ride(M.start, M.palStart, 2300, 'inout').concat([{ cam: M.start[1], at: 0.62, ms: 2300 }]) },
-          // inside, they turn side on: how the map draws them standing there
-          { face: 'you', to: 'r' }], ctx.pal ? [{ face: 'pal', to: 'r' }] : [],
-        last ? [{ all: doors('shut', 5200).concat([{ seq: [{ hold: 500 }, { say: 'sher', text: 'Splendid! …Pettibone, who was that?' }, { say: 'pet', topper: true, text: 'A dead man, sir.' }] }]) }]
-          : [{ all: doors('shut', 1400) }],
-        [{ sfx: 'THUD', at: mouth, shake: 2, stop: 80 }, { hold: 350 }])
+        [{ all: [{ go: 'pet', to: M.pet, ms: 800, face: 'm' }, { go: 'sher', to: M.sher, ms: 800, face: 'm' }].concat(last ? [{ cam: gy, at: GATE_AT, ms: 800 }] : []) },
+          { all: doors('open', 1100).concat([{ sfx: 'CREEEAK', at: mouth, small: true }]) }],
+        last ? [
+          { dir: 'You ride in, up the street through the ruins and out of sight. The gates shut behind you.' },
+          { all: [{ go: 'you', to: away, ms: OFF, ease: 'lin' }].concat(ctx.pal ? [{ seq: [{ hold: 450 }, { go: 'pal', to: awayPal, ms: OFF, ease: 'lin' }] }] : [],
+            [{ seq: [{ hold: ctx.pal ? 1900 : 1300 }, { all: doors('shut', 1500) }] }]) },
+          { sfx: 'THUD', at: mouth, shake: 2, stop: 80 }, { hold: 500 },
+          { say: 'sher', text: 'Splendid! …Pettibone, who was that?' }, { say: 'pet', topper: true, text: 'A dead man, sir.' }, { hold: 400 },
+          { dir: 'EXT. EUCHRE-KA!, INSIDE THE WALL. The ruins. Nobody in the street.' },
+          // the cut, and you just out of its shot, in the same instant
+          { all: [{ cam: M.start[1], at: START_AT }, { go: 'you', to: [M.start[0], inY], ms: 0 }].concat(ctx.pal ? [{ go: 'pal', to: [M.palStart[0], inY + 22], ms: 0 }] : []) },
+          { hold: 900 },
+          { all: ride(M.start, M.palStart, 2300, 'out') }]
+          : [{ all: ride(M.start, M.palStart, 3400, 'inout').concat([{ cam: M.start[1], at: START_AT, ms: 3400 }, { seq: [{ hold: 1100 }, { all: doors('shut', 900) }, { sfx: 'THUD', at: mouth, shake: 2, stop: 80 }] }]) }],
+        // at the crossroads they turn side on: how the map draws them standing there
+        [{ face: 'you', to: 'r' }], ctx.pal ? [{ face: 'pal', to: 'r' }] : [], [{ hold: 350 }])
     });
     const greet = ctx.won ? [{ say: 'sher', text: 'You again? I’m sure I paid you.' }, { say: 'pet', topper: true, text: 'Scrip, sir.' }]
       : [{ say: 'sher', text: GREET[(ctx.greet || 0) % GREET.length] }];
@@ -340,8 +363,8 @@
      only to someone who has seen THIS one, so a rewrite is seen in full once. (2026-11-28, the user: "The game seems to
      be on an old version of the script": the flag was a plain true, set by the 2026-11-09 film, so anyone who had
      watched an older gate got the short cut ever after and never saw the rewrite.) Change it whenever the first
-     cut's lines change. */
-  gate.VERSION = '2026-11-16';
+     cut's lines change, or its staging does enough to be worth seeing again (2026-12-01: the way in through the ruins). */
+  gate.VERSION = '2026-12-01';
   root.BTP_SCENES = root.BTP_SCENES || {};
   root.BTP_SCENES.gate = gate;
 })(typeof window !== 'undefined' ? window : globalThis);

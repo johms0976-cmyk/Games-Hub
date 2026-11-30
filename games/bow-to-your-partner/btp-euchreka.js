@@ -16,10 +16,16 @@
 (function (root) {
   const node = typeof module !== 'undefined' && module.exports;
   // the same numbers as bakery/euchreka_px.py's GEO (tests/page.js checks them against art/euchreka/sprites.js)
-  const GEO = { W: 187, SKY: 70, BOSS: 150, FS: 132, GATE: 440, FLOORS: 7, LANES: [24, 59, 94, 129, 164], ROAD: [80, 108] };
+  /* (2026-12-01, the user's way in: "the player's horse goes through the gate, the gate shuts behind them, the player
+     walks off screen through the ruins ... And then the player walks on screen and you have the ability to choose
+     your path") RUINS: a stretch of empty ruins, no stops, between the stockade and the first row. Without it the first
+     stops stood just inside the gate, and a rider leaving the top of the screen had ridden past his own first choice.
+     GATE is everything below the first row: the stretch, the stockade, the camp. START, the crossroads, is where it
+     always was under the first row; the stockade and everything outside it moved down RUINS. */
+  const GEO = { W: 187, SKY: 70, BOSS: 150, FS: 132, GATE: 660, RUINS: 220, FLOORS: 7, LANES: [24, 59, 94, 129, 164], ROAD: [80, 108] };
   GEO.H = GEO.SKY + GEO.BOSS + GEO.FLOORS * GEO.FS + GEO.GATE;
-  GEO.GATE_Y = GEO.H - GEO.GATE + 100;                     // the stockade's ground line
-  GEO.START = [94, GEO.GATE_Y - 46];                        // just inside the gate, clear of its sign
+  GEO.GATE_Y = GEO.H - GEO.GATE + GEO.RUINS + 100;        // the stockade's ground line
+  GEO.START = [94, GEO.GATE_Y - GEO.RUINS - 46];           // the crossroads: through the ruins, under the first row
   /* The gate scene's marks (2026-11-10: scenes/gate.js plays on this map), a person's or a rider's ground point each.
      The Sheriff and Pettibone stand at `sher` and `pet` on the map too, so the scene's last frame is the map. `sign`
      is the gate's sign as the plate draws it: the page lays it over the plate again so riders pass behind it. */
@@ -50,6 +56,18 @@
     { id: 'sleeper', who: 'The deputy asleep', hit: [[23, gy + 145, 48, gy + 166]], head: [30, gy + 150], text: 'Mm… nobody’s got in… I’d have seen…' },
     { id: 'fire', who: 'The deputies at the fire', hit: [[16, gy + 96, 56, gy + 133]], head: [36, gy + 99], text: 'Siege pay’s by the day. No rush.' }
   ];
+  /* The town after four hundred days behind the wall (2026-12-01, the user's: "the part of the town you can see is all
+     run down and broken", then "the town slowly improves as you get through the disrepair, maybe 2-3 fights, and it's
+     a fully functional wild west town"). The place carries it, as the sunset does: a row's buildings are baked at its
+     stage (bakery/derelict.py), row 1 the ruin, row 2 worn, row 3 being mended, the working town from row 4. HIDDEN:
+     in the first two rows nobody is in the street and every stop is a ? until you've been there (ekBox). */
+  const STAGES = ['ru_', 'wo_', 'me_'];
+  const HIDDEN = 2;
+  /* The stretch of ruins (RUINS) as the gate shot sees it over the stockade: the worst four buildings in town, the
+     street's litter, two tumbleweeds lying still. Ground points, from the stockade's line up. */
+  const RUIN_DECOR = [['ru_house1', 34, 164], ['ru_house2', 153, 164], ['ru_camp2', 34, 59], ['ru_store2', 153, 59],
+    ['l_skull', 116, 93], ['l_planks', 86, 203], ['l_barrel', 172, 227], ['l_weeds', 76, 47], ['l_weeds', 112, 53],
+    ['l_weeds', 104, 221], ['l_planks', 102, 133], ['l_tumble', 92, 111], ['l_barrel', 20, 268], ['l_planks', 156, 262]];
   const SHOPS = { camp: ['camp', 'The hotel'], store: ['store', 'The general store'], bank: ['bank', 'The bank of Euchre-ka!'] };
   const BACKDROP = { dance: 'dance', event: 'event', raffle: 'raffle' };
   const PLAIN = ['house1', 'house3', 'store2', 'house2', 'camp2'];
@@ -86,7 +104,7 @@
           if (Object.values(sides).includes(pick) || last.has(pick)) pick = PLAIN[plainI++ % PLAIN.length];
           sides[side] = pick;
         }
-        shops.push({ key: sides[side], x: side ? GEO.W - 34 : 34, y: Y - 16 });
+        shops.push({ key: (STAGES[f] || '') + sides[side], x: side ? GEO.W - 34 : 34, y: Y - 16 });
       }
       last = new Set(Object.values(sides));
       for (const n of row) {
@@ -106,10 +124,11 @@
     const by = GEO.SKY + GEO.BOSS - 30;                     // the Saloon's front (baked into the plate)
     const boss = { id: 'boss', kind: 'boss', marker: [GEO.W / 2, by + 32] };
     const decor = [{ key: 'm_Ksher', x: MARKS.sher[0], y: MARKS.sher[1] }, { key: 'm_Jpet', x: MARKS.pet[0], y: MARKS.pet[1] }];
-    return { stops, shops, boss, decor, towers: MARKS.towers, start: GEO.START };
+    const ruins = RUIN_DECOR.map(([key, x, up]) => ({ key, x, y: gy - up }));
+    return { stops, shops, boss, decor, towers: MARKS.towers, start: GEO.START, ruins };
   }
 
-  const api = { GEO, MARKS, CAMP, SHOPS, BACKDROP, PLAIN, rowY, laneX, propFor, layout };
+  const api = { GEO, MARKS, CAMP, SHOPS, BACKDROP, PLAIN, STAGES, HIDDEN, RUIN_DECOR, rowY, laneX, propFor, layout };
   if (node) module.exports = api;
   else root.BtpEuchreka = api;
 })(typeof window !== 'undefined' ? window : this);
