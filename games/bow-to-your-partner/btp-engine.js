@@ -398,6 +398,14 @@
       gc.forEach((c, i) => hands[i % 2 ? 3 : 1].push(c));
       pool = pool.filter(c => !gc.includes(c));
     }
+    if (foeHas(L, 'threejacks')) {
+      // (2026-12-08, act2 DRAFT-2 [2.5]) the Twins' Three of a Kind: West and East are dealt three of the four Jacks
+      // between them, yours last (the fourth's in solitary: the kitty, your hand or your partner's)
+      const free = pool.filter(c => rankOf(c) === 'J' && !(L.owned || []).includes(c)), mine = pool.filter(c => rankOf(c) === 'J' && (L.owned || []).includes(c));
+      const js = shuffle(L, free).concat(shuffle(L, mine)).slice(0, 3);
+      js.forEach((c, i) => hands[i % 2 ? 3 : 1].push(c));
+      pool = pool.filter(c => !js.includes(c));
+    }
     if (foeHas(L, 'sleeve')) {
       // Ace up the Sleeve: West and East are each dealt an Ace (never one you own)
       const aces = shuffle(L, pool.filter(c => c !== 'JK' && rankOf(c) === 'A' && !(L.owned || []).includes(c))).slice(0, 2);

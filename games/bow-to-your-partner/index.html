@@ -143,6 +143,19 @@ html.art .titlemenu .wood.drawn > span { position: absolute; width: 1px; height:
 #bounty.away .scroll { transition: transform .7s cubic-bezier(.5, 0, .7, .4), opacity .7s; }
 #bounty.away .nanline, #bounty.away .btn, #bounty.away .why { opacity: 0; animation: none; transition: opacity .2s; }
 @media (prefers-reduced-motion: reduce) { #bounty .wposter, #bounty .rod, #bounty .nanline, #bounty .btn { animation: none; opacity: 1; } #bounty .rod { display: none; } }
+/* (2026-12-08, act2 DRAFT-2 §4.5) Pettibone under the CON RAIL poster, one balloon at a time; Let's ride after the last */
+#bounty .petsays { display: flex; flex-direction: column; gap: 8px; width: min(340px, 100%); opacity: 0; animation: fadein .5s 1.8s forwards; }
+#bounty .petsays .say { display: flex; gap: 10px; align-items: flex-start; box-sizing: border-box; background: #fffaf0; color: #3a2a20; border: 3px solid #2a1b16; border-radius: 12px; padding: 8px 12px; }
+#bounty .petsays .say p { margin: 0; font-size: 15px; line-height: 1.35; }
+#bounty .petsays .say p b i { font-weight: 400; }
+#bounty .petsays .was > * { opacity: .5; }
+#bounty .say .face.fig { width: 44px; height: 48px; flex: none; overflow: hidden; border-radius: 8px; background: #e8d8b0; border: 2px solid #2a1b16; box-sizing: border-box; }
+#bounty .say .face.fig img { display: block; width: 100%; image-rendering: pixelated; }
+#bounty .btn[hidden] { display: none; }
+#bounty .petsays ~ .btn { animation-delay: .1s; }
+#bounty.away .petsays { opacity: 0; animation: none; transition: opacity .2s; }
+@media (max-height: 760px) { #bounty .petsays .say { padding: 6px 10px; } #bounty .petsays .say p { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { #bounty .petsays { animation: none; opacity: 1; } }
 #paid .pposter.hang { animation: hang 1s ease-out; }
 @keyframes hang { 0% { transform: translate(-50%, -120%) rotate(-6deg); } 55% { transform: translate(-50%, 0) rotate(3deg); } 75% { transform: translate(-50%, 0) rotate(-1.5deg); } 100% { transform: translate(-50%, 0); } }
 #paid .pposter.shake { animation: thump .35s; }
@@ -494,11 +507,24 @@ html.art .oslip { border: 12px solid transparent; border-image: url(art/ui/paper
 #actcard .say p b i { font-weight: 400; }
 /* the breakout (playTunnel): black, voices only; the last line waits for a tap */
 #actcard.tunnel { background: #050403; color: #f1e6cc; }
+/* the door beats (playDoorBeat): over the map, the platform's balloons */
+#actcard.doorbeat, #actcard.cabwin { background: rgba(30, 18, 12, .62); justify-content: flex-end; padding-bottom: max(32px, 8vh); }
+#actcard.cabwin .say, #actcard.doorbeat .say { display: flex; gap: 10px; align-items: flex-start; max-width: 360px; background: #fffaf0; color: #3a2a20; border: 3px solid #2a1b16; border-radius: 12px; padding: 10px 12px; box-shadow: 0 3px 0 rgba(42,27,22,.35); }
+#actcard.doorbeat .say .face, #actcard.cabwin .say .face { width: 54px; height: 64px; flex: none; }
+#actcard.doorbeat .say p, #actcard.cabwin .say p { margin: 0; font-size: 15px; line-height: 1.35; }
+#actcard.cabwin .sdir, #actcard.doorbeat .sdir { padding: 6px 12px; background: rgba(255,250,240,.92); color: #3a2a20; border: 2px solid #2a1b16; border-radius: 10px; }
+#actcard.doorbeat .dbtns, #actcard.cabwin .dbtns { display: flex; gap: 10px; justify-content: center; }
+#actcard.doorbeat .dbtns[hidden], #actcard.cabwin .dbtns[hidden] { display: none; }
 #actcard.tunnel .tbox { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; width: min(360px, 100%); min-height: 46vh; }
 #actcard.tunnel .say { max-width: 340px; text-align: center; }
 #actcard.tunnel .say p { margin: 0; font: 17px/1.45 Bitter, Georgia, serif; color: #f1e6cc; }
 #actcard.tunnel .say b { display: block; margin-bottom: 4px; font: 700 12px/1.2 "Pixelify Sans", Bitter, monospace; letter-spacing: .12em; text-transform: uppercase; color: #a89878; }
 #actcard.tunnel .sfx { font: 900 38px/1 Georgia, serif; letter-spacing: .1em; transform: rotate(-3deg); color: #f1e6cc; }
+/* the crash (playCrash): the tunnel's black card; the brakes don't fit a phone at the tunnel's size, and CRASH! shakes it */
+#actcard.crash .sfx { font-size: clamp(26px, 9vw, 38px); }
+#actcard.crash .board { max-width: 340px; }
+#actcard.crash.shake .tbox { animation: crashshake .5s steps(2) 1; }
+@keyframes crashshake { 0% { translate: -6px 3px; } 25% { translate: 5px -4px; } 50% { translate: -4px -2px; } 75% { translate: 3px 4px; } 100% { translate: 0 0; } }
 #actcard.tunnel .tgo { width: 48px; height: 48px; border: 0; background: none; color: #a89878; font-size: 26px; cursor: pointer; animation: tblink 1.2s steps(2) infinite; }
 @keyframes tblink { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { #actcard.tunnel .tgo { animation: none; } }
@@ -583,6 +609,9 @@ html.art .oslip { border: 12px solid transparent; border-image: url(art/ui/paper
 #standoff .sfig { top: calc(24 * var(--k) * 1px); width: calc(40 * var(--k) * 1px); height: calc(56 * var(--k) * 1px); z-index: 1; animation: sbreathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
 #standoff .sfig.w { left: calc(38 * var(--k) * 1px); scale: -1 1; animation-delay: -1.2s; }
 #standoff .sfig.e { left: calc(122 * var(--k) * 1px); }
+#standoff .sbunny { left: calc(76 * var(--k) * 1px); top: calc(60 * var(--k) * 1px); width: calc(12 * var(--k) * 1px); height: calc(16 * var(--k) * 1px); z-index: 2; }
+#standoff .sbunny.cab { left: calc(94 * var(--k) * 1px); top: calc(54 * var(--k) * 1px); }   /* front and centre, against the firebox: on a phone the cab shows art x 37-162 */
+#standoff .sbunny svg, .stage .bunny svg { display: block; width: 100%; height: 100%; }
 #standoff .sstage::after { content: ''; position: absolute; inset: -2px; z-index: 3; background: radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 45%, rgba(20,10,6,.75) 100%); pointer-events: none; }
 @keyframes sbreathe { 50% { transform: translateY(2px) scaleY(.985); } }
 #standoff .stand { position: absolute; left: 16px; right: 16px; bottom: calc(100% - var(--st, 30%) + 8px); display: flex; justify-content: center; }
@@ -614,6 +643,9 @@ html.art .oslip { border: 12px solid transparent; border-image: url(art/ui/paper
 #standoff .say.t-w::before, #standoff .say.t-w::after { left: 30%; }
 #standoff .say i { font-style: italic; color: #6a5040; font-size: .9em; }
 #standoff .say.back.you { background: #f3e3c0; }
+#standoff .say.back .face.fig { overflow: hidden; border-radius: 6px; background: #e8d8b0; border: 2px solid #2a1b16; box-sizing: border-box; }
+#standoff .say.back .face.fig img { display: block; width: 100%; image-rendering: pixelated; }
+#standoff .say.back.twin b { color: #7a3b2a; }
 #standoff .say.back.you b { color: #5a3a10; }
 #standoff .say.back.dir { background: rgba(28,18,13,.82); color: #f6efe2; border-color: #6b4a2a; text-align: center; }
 #standoff .say.back.dir::before, #standoff .say.back.dir::after { display: none; }
@@ -1322,6 +1354,9 @@ html.art .felt.dressed .wall, html.art .felt.dressed .tbl, html.art .felt.dresse
 .stage .fig img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 .stage .fig.w { left: calc(50% - 62 * var(--ax)); } .stage .fig.w img { transform: scaleX(-1); }
 .stage .fig.e { left: calc(50% + 22 * var(--ax)); }
+.stage .bunny { position: absolute; display: none; left: calc(50% - 24 * var(--ax)); top: calc((60 - var(--lift)) * var(--ax)); width: calc(12 * var(--ax)); height: calc(16 * var(--ax)); z-index: 3; translate: 0 var(--drop, 0px); }
+.stage .bunny.cab { left: calc(50% + 10 * var(--ax)); top: calc((54 - var(--lift)) * var(--ax)); }   /* between your partner and East, by the firebox */
+html.art .felt.dressed .bunny { display: block; }
 .stage .fig.turn img { filter: drop-shadow(0 0 2px #ffe08a) drop-shadow(0 0 1px #ffe08a); }
 .stage .fig.hit { animation: flinch .55s; } .stage .fig.hit img { filter: brightness(1.45) saturate(.6) sepia(.35); }
 @keyframes flinch { 15% { transform: translate(-5px, 2px) rotate(-2deg); } 35% { transform: translate(5px, -1px) rotate(2deg); } 55% { transform: translate(-3px, 0); } 75% { transform: translate(2px, 0); } }
@@ -1438,6 +1473,7 @@ html.art .btn.mini { border-width: 8px; border-image-width: 8px; padding: 0 4px;
 .dyn .seat.north .bidbox { top: calc((34 - var(--lift)) * var(--ax)); }
 .dyn .seat.turn .plaque { background: #8a6412; color: #fff3d0; }
 .dyn .lips { position: absolute; z-index: 1; top: calc(var(--edge) * var(--ax) + 2px); left: 50%; transform: translateX(-50%); }
+.dyn .gangbubble { position: absolute; right: 6px; top: calc((8 - var(--lift)) * var(--ax)); z-index: 5; max-width: 160px; background: #fff3e0; border-color: #7a3b2a; }
 .dyn .nanbubble { position: absolute; left: calc(50% + 20 * var(--ax)); top: calc((30 - var(--lift)) * var(--ax)); z-index: 5; max-width: 150px; }
 .trickzone { position: absolute; left: 0; right: 0; top: calc(var(--edge) * var(--ax) + 6px); bottom: 0; }
 .trickzone .slot { position: absolute; transform: translateX(-50%); }
@@ -1496,6 +1532,15 @@ html.art .card .art { display: block; }
 .card .ebs .eb { position: static; }
 .card.drunk { box-shadow: 0 0 0 2px #5ac8ff, 0 0 12px 2px rgba(90,200,255,.75); }
 #sheet .elx { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(58,42,32,.2); }
+/* (2026-12-08) story balloons on a fight's last sheet (conWinSays) */
+#sheet .ssays { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
+#sheet .ssays .say { display: flex; gap: 8px; align-items: flex-start; background: #fffaf0; color: #3a2a20; border: 2px solid #2a1b16; border-radius: 10px; padding: 6px 10px; }
+#sheet .ssays .say p { margin: 0; font-size: 14px; line-height: 1.3; }
+#sheet .ssays .say p b i { font-weight: 400; }
+#sheet .ssays .sdir { margin: 0; text-align: center; font: italic 14px/1.3 Georgia, serif; color: #3a2a20; }
+#sheet .ssays .face { width: 36px; height: 40px; flex: none; }
+#sheet .ssays .face.fig { overflow: hidden; border-radius: 6px; background: #e8d8b0; border: 2px solid #2a1b16; box-sizing: border-box; }
+#sheet .ssays .face.fig img { display: block; width: 100%; image-rendering: pixelated; }
 #sheet .elx:first-of-type { border-top: 0; }
 #sheet .elx img { width: 40px; height: 40px; flex: none; image-rendering: pixelated; filter: hue-rotate(var(--hue, 0deg)); }
 #sheet .elx div { flex: 1; } #sheet .elx b { display: block; } #sheet .elx p { margin: 2px 0 0; font-size: 13px; line-height: 1.3; }
@@ -1898,31 +1943,31 @@ html.art .coach { border-radius: 0; }
 <div class="veil" id="veil" hidden><div class="sheet" id="sheet"></div></div>
 
 <!-- ?v=: bump it when the scripts change, so a browser never pairs this page with an old cached script -->
-<script src="btp-engine.js?v=79"></script>
-<script src="btp-ai.js?v=79"></script>
-<script src="btp-run.js?v=79"></script>
-<script src="btp-town.js?v=79"></script>
-<script src="art/dustwater/sprites.js?v=79"></script>
-<script src="btp-train.js?v=79"></script>
-<script src="art/train/sprites.js?v=79"></script>
-<script src="art/title/scene.js?v=79"></script>
-<script src="art/title/cameo.js?v=79"></script>
-<script src="art/title/crossing.js?v=79"></script>
-<script src="art/table/scene.js?v=79"></script>
-<script src="art/table/partners.js?v=79"></script>
-<script src="art/grave/scene.js?v=79"></script>
-<script src="art/paid/scene.js?v=79"></script>
-<script src="art/rooms/scene.js?v=79"></script>
-<script src="art/express/scene.js?v=79"></script>
-<script src="art/country/country.js?v=79"></script>
-<script src="art/fair/sprites.js?v=79"></script>
-<script src="btp-euchreka.js?v=79"></script>
-<script src="art/euchreka/sprites.js?v=79"></script>
-<script src="btp-scene.js?v=79"></script>
-<script src="scenes/gate.js?v=79"></script>
-<script src="btp-music.js?v=79"></script>
-<script src="music/theme.js?v=79"></script>
-<script src="music/westbound.js?v=79"></script>
+<script src="btp-engine.js?v=80"></script>
+<script src="btp-ai.js?v=80"></script>
+<script src="btp-run.js?v=80"></script>
+<script src="btp-town.js?v=80"></script>
+<script src="art/dustwater/sprites.js?v=80"></script>
+<script src="btp-train.js?v=80"></script>
+<script src="art/train/sprites.js?v=80"></script>
+<script src="art/title/scene.js?v=80"></script>
+<script src="art/title/cameo.js?v=80"></script>
+<script src="art/title/crossing.js?v=80"></script>
+<script src="art/table/scene.js?v=80"></script>
+<script src="art/table/partners.js?v=80"></script>
+<script src="art/grave/scene.js?v=80"></script>
+<script src="art/paid/scene.js?v=80"></script>
+<script src="art/rooms/scene.js?v=80"></script>
+<script src="art/express/scene.js?v=80"></script>
+<script src="art/country/country.js?v=80"></script>
+<script src="art/fair/sprites.js?v=80"></script>
+<script src="btp-euchreka.js?v=80"></script>
+<script src="art/euchreka/sprites.js?v=80"></script>
+<script src="btp-scene.js?v=80"></script>
+<script src="scenes/gate.js?v=80"></script>
+<script src="btp-music.js?v=80"></script>
+<script src="music/theme.js?v=80"></script>
+<script src="music/westbound.js?v=80"></script>
 <script>
 (function () {
   'use strict';
@@ -2263,7 +2308,7 @@ html.art .coach { border-radius: 0; }
       case 'reward': {
         const s = L.reward.steps[0], rv = revealOf(L, s), nanp = nanUnlockHTML(L);
         if (s.type === 'buff') {
-          body = noteHTML + nanp + '<div class="panel"><h2>' + (L.reward.raffle ? 'Gold strike: pick a buff' : 'Pick a buff') + '</h2>' + s.options.map((b, i) => '<button class="choice' + rv.cls(b) + '"' + rv.style(i) + ' data-choose="' + b + '">' + rv.face(b) + '<b>' + esc(R.BUFFS[b].name) + '</b><span>' + esc(R.BUFFS[b].text) + '</span>' + rv.line(b) + '</button>').join('') +
+          body = noteHTML + nanp + '<div class="panel"><h2>' + (L.reward.raffle ? R.kindName(L.act, 'raffle') + ': pick a buff' : 'Pick a buff') + '</h2>' + (L.reward.raffle && R.conRail(L) && L.act === 2 ? '<p>The Twins\u2019 ore cart, lashed under a tarp. County evidence. A sack has split, and nobody\u2019s counting.</p>' : '') + s.options.map((b, i) => '<button class="choice' + rv.cls(b) + '"' + rv.style(i) + ' data-choose="' + b + '">' + rv.face(b) + '<b>' + esc(R.BUFFS[b].name) + '</b><span>' + esc(R.BUFFS[b].text) + '</span>' + rv.line(b) + '</button>').join('') +
             '<div class="btns"><button class="btn alt" data-act="reroll"' + (L.gold < R.rerollPrice(L) || R.freeBuffs(L).length <= s.options.length ? ' disabled' : '') + '>' + rerollLabel(L) + '</button></div></div>';
         } else {
           // Balatro's way (the user's, 2026-10-30): pick the enhancement and the card, change either freely, then Use
@@ -2335,7 +2380,7 @@ html.art .coach { border-radius: 0; }
       }
       case 'water': {
         const hx = R.hexed(L).length;
-        body = noteHTML + '<div class="panel"><h2>The water stop</h2><p>The train hisses to a halt under the water tower. You have a few minutes before the whistle: do one thing.</p>' +
+        body = noteHTML + '<div class="panel"><h2>The water stop</h2><p>' + (R.conRail(L) ? 'The train slows to a crawl under the water tower. It isn\u2019t allowed to stop. You have a minute: do one thing.' : 'The train hisses to a halt under the water tower. You have a few minutes before the whistle: do one thing.') + '</p>' +
           '<button class="choice" data-water="drink"><b>Fill your canteen</b><span>+' + R.WATER.health + ' health.</span></button>' +
           '<button class="choice" data-water="wood"><b>Load the tender</b><span>Help the fireman with the wood: +' + R.WATER.gold + ' gold.</span></button>' +
           '<button class="choice" data-water="cleanse"' + (hx ? '' : ' disabled') + '><b>Ask the fireman</b><span>' + (hx ? 'He scrubs one hex off a card, free (' + hx + ' on the cards).' : 'He can scrub a hex off a card. No card is hexed.') + '</span></button></div>' +
@@ -2530,11 +2575,13 @@ html.art .coach { border-radius: 0; }
       '<span class="w">WANTED</span><b>' + esc(F.name) + '</b><span class="pk">' + esc(R.kindName(L.act, n.kind)) + ' \u00b7 ' + R.foeHp(L, F) + ' health</span>' +
       (ab ? '<ul>' + ab + '</ul>' : '') + (F.manner && R.MANNERS[F.manner] ? '<span class="pk"><b>' + esc(R.MANNERS[F.manner].name) + ':</b> ' + esc(R.MANNERS[F.manner].text) + '</span>' : !ab && !F.rule ? '<span class="plainp">Nothing up their sleeve</span>' : '') +
       (F.ghost ? '<span class="pk"><b>Your last ride\u2019s cards:</b> ' + esc(((L.ghost && L.ghost.owned) || []).map(E.label).join(', ')) + '. Beat them and the best of them is yours again.</span>' : '') +
-      (n.kind === 'elite' ? '<span class="pk"><b>Table rules:</b> a new one every deal.</span>' : '') +
+      (n.kind === 'elite' && !F.twins ? '<span class="pk"><b>Table rules:</b> a new one every deal.</span>' : '') +
       (F.tipoff ? '<span class="bty">Carrying ' + esc(R.BOSS[F.tipoff].name.replace(/^The /, 'the ')) + '\u2019 secret: ' + esc(R.BUFFS[R.COUNTER[F.tipoff]].name) + '</span>' : '') +
       (F.rule ? '<span class="pk"><b>Table rule:</b> ' + esc(R.TABLE_RULES[F.rule].name) + '. ' + esc(R.TABLE_RULES[F.rule].text) + '</span>' : '') +
       (F.driver ? '<span class="pk">Sent by ' + esc(R.BOSS[F.driver].name.replace(/^The /, 'the ')) + '</span>' : '') +
-      '<span class="bty">Bounty: up to ' + top + ' gold' + (F.bounty > 1 ? ' (+' + Math.round(100 * (F.bounty - 1)) + '% for their tricks)' : '') + '</span></span></button>';
+      // (2026-12-08, act2 DRAFT-2 [2.5]) the Twins at carriage 4: no gold here, theirs is paid at Bower City
+      (F.twins ? '<span class="bty">Bounty: ' + R.thousands(R.HALF_PAID.promised - R.HALF_PAID.paid) + ' gold and a pardon, on delivery.</span>' :
+      '<span class="bty">Bounty: up to ' + top + ' gold' + (F.bounty > 1 ? ' (+' + Math.round(100 * (F.bounty - 1)) + '% for their tricks)' : '') + '</span>') + '</span></button>';
   }
   /* A stop's button on any map: its kind's icon, its name for screen readers, glowing when you can go there. */
   function stopButton(L, n, x, y, W, H, can, route, fNow, placeName) {
@@ -2957,9 +3004,9 @@ html.art .coach { border-radius: 0; }
      doors, along the roofs) and a hatch's way climbs its ladder at the carriage's front end. The train stands still
      in the strip while the land and the sleepers stream past behind it (.sideback, which never scrolls). Without
      the art the carriages are plain coloured boxes and the map still works. Art pixels throughout, at SIDE_K. */
-  const SIDE_CAR = { dance: 'car_smoker', event: 'car_parlor', store: 'car_candy', bank: 'car_express', camp: 'car_sleeper', water: 'car_coach' };
+  const SIDE_CAR = { dance: 'car_smoker', elite: 'car_smoker', event: 'car_parlor', store: 'car_candy', bank: 'car_express', camp: 'car_sleeper', water: 'car_coach' };
   const SIDE_ROOF = { elite: 'roof_duel', dance: 'roof_cards', raffle: 'roof_gold', water: 'roof_canteen', event: 'roof_stranger' };
-  const SIDE_TINT = { dance: '#7a2e2a', event: '#b08a50', store: '#b88a3a', bank: '#7a2a22', camp: '#2f4a3a', water: '#4f6a8a' };
+  const SIDE_TINT = { dance: '#7a2e2a', elite: '#7a2e2a', event: '#b08a50', store: '#b88a3a', bank: '#7a2a22', camp: '#2f4a3a', water: '#4f6a8a' };
   function sideLayout(L) {
     const S = window.EXPRESS_SCENE || {}, sh = Object.assign({ len: 150, floor: 10.7, roof: 56.4, top: 52.7, hatch: 62.5 }, S.shell || {});
     const sp = Object.assign({ car_smoker: [164, 70, 82, 66], caboose: [124, 88, 68, 84], loco: [233, 70, 140, 64] }, S.s || {});
@@ -3280,6 +3327,8 @@ html.art .coach { border-radius: 0; }
     if (inFelt) felt.insertAdjacentHTML('beforeend', '<div class="coach feltcoach">' + coachHTML(tip) + '</div>');
     const said = felt.classList.contains('compact') && L.reaction && L.reaction.text, saidKey = said && L.level + ':' + L.handNo + ':' + said;
     if (said && P.floated !== saidKey) { P.floated = saidKey; floatUnder(felt, '<b>' + esc(PN()) + ':</b> ' + esc(said)); }
+    const gsay = felt.classList.contains('compact') && gangSayNow(L), gsKey = gsay && 'g' + L.level + ':' + L.handNo;
+    if (gsay && P.gangFloated !== gsKey) { P.gangFloated = gsKey; floatUnder(felt, gangSayHTML(L.gangSay)); }
     $('contract').classList.toggle('keep', !!h.open);      // an open misère's face-up hand stays in its strip
   }
   // how far the table runs past the bottom of the screen (the last thing on it, not the page's own minimum height)
@@ -3422,16 +3471,19 @@ html.art .coach { border-radius: 0; }
   const PRIZE = { dance: ['', 'no prize', 'pick 1 of 2 enhancements', 'pick 1 of 3 enhancements, or keep a card you won'],
                   elite: ['', 'no prize', 'a buff', 'pick 1 of 2 buffs'] };
   // the same, short enough for the line under the bonus on a phone
+  // (2026-12-08, act2 DRAFT-2 §8) a Showdown pays 100 gold and their loot, or a pick of 3 buffs if the loot's yours already
+  const bossLoot = L => { const lt = L.map && L.map.loot; return lt && R.BUFFS[lt] && !(L.buffs || []).includes(lt) ? lt : null; };
+  const bossPrize = (L, sep) => '100 gold' + sep + (bossLoot(L) ? 'their loot (' + R.BUFFS[bossLoot(L)].name + ')' : 'pick 1 of 3 buffs') + (R.halfPaid(L, L.boss) ? sep + 'a card upgrade' : '');
   const PRIZE_SHORT = { dance: ['', '', '1 of 2 enhancements', '1 of 3 enhancements or a card'], elite: ['', '', 'a buff', '1 of 2 buffs'] };
   function payHTML(L) {
     const par = R.parOf(L), fast = L.handNo <= par;
-    if (!L.obj) return '<button class="pay" data-act="levelinfo"><span class="st">' + stars(starsNow(L)) + '</span><span><b>Win:</b> 100 gold + pick 1 of 3 buffs. <b>Lose your health:</b> the run is over.</span>' +
+    if (!L.obj) return '<button class="pay" data-act="levelinfo"><span class="st">' + stars(starsNow(L)) + '</span><span><b>Win:</b> ' + esc(bossPrize(L, ' + ')) + '. <b>Lose your health:</b> the run is over.</span>' +
       '<span class="nx">' + (fast ? 'Win by hand ' + par + ' for ★★★' : 'Over par: ★★') + '</span><span class="more">Rewards</span></button>';
     if (L.kind === 'bank') return '<button class="pay" data-act="levelinfo"><span><b>Outscore the gang:</b> ' + (R.bankBounty(L) ? R.bankBounty(L) + ' gold + ' : '') + 'pick 1 of ' + R.BANK.enh + ' enhancements. <b>Lose:</b> they take ' + L.bank.take + ' gold.</span>' +
       '<span class="nx">' + esc('You ' + num(L.you) + ' · them ' + num(L.opp)) + '</span><span class="more">Rewards</span></button>';
-    const n = starsNow(L), pay = R.PAY[L.kind][n], done = n - (fast ? 1 : 0) > 1;
+    const n = starsNow(L), tw = !!(L.foe && L.foe.twins), pay = R.PAY[L.kind][n], done = n - (fast ? 1 : 0) > 1;
     const next = [done ? '' : 'the bonus for a star', fast ? 'beat them by hand ' + par + ' for a star' : 'over par'].filter(Boolean).join(' · ');
-    return '<button class="pay" data-act="levelinfo"><span class="st">' + stars(n) + '</span><span><b>Win now:</b> ' + pay + 'g' + (n > 1 ? ' + ' + PRIZE_SHORT[L.kind][n] : '') + '</span>' +
+    return '<button class="pay" data-act="levelinfo"><span class="st">' + stars(n) + '</span><span><b>Win now:</b> ' + (tw ? 'the Twins' : pay + 'g') + (n > 1 ? ' + ' + PRIZE_SHORT[L.kind][n] : '') + '</span>' +
       '<span class="nx">' + esc(next) + '</span><span class="more">Rewards</span></button>';
   }
   /* Tap a gang's ability or its hit on the nameplate: what it means, in plain words (the user's, 2026-10-30:
@@ -3484,12 +3536,13 @@ html.art .coach { border-radius: 0; }
         '<p>No ribbon, and the entry is the judges’.</p><div class="btns"><button class="btn" data-act="closesheet">Back</button></div>'; }
     if (!L.obj) { const B = R.BOSS[L.boss];
       return '<h2>The Showdown: ' + esc(B.name) + '</h2><p>' + esc(B.rule) + '</p><p>' + F.hp + ' health; ' + Math.max(0, F.hp - L.you) + ' left.</p>' + how +
-      '<p><b>Win:</b> 100 gold and pick 1 of 3 buffs: ★★★ within ' + par + ' hands, ★★ after. <b>Lose your health:</b> the run is over.</p><div class="btns"><button class="btn" data-act="closesheet">Back</button></div>'; }
+      '<p><b>Win:</b> ' + esc(bossPrize(L, ', ').replace(/, (?=[^,]*$)/, ' and ')) + ': ★★★ within ' + par + ' hands, ★★ after. <b>Lose your health:</b> the run is over.</p><div class="btns"><button class="btn" data-act="closesheet">Back</button></div>'; }
     if (L.kind === 'bank') return '<h2>' + esc(R.kindName(L.act, 'bank')) + ': the stakes</h2><p>One hand against the gang. You stop them if your points this hand beat theirs: make your contract, or set theirs. A tie goes to the gang.</p>' +
       '<p><b>Win:</b> ' + (R.bankBounty(L) ? 'a ' + R.bankBounty(L) + ' gold bounty and ' : '') + 'pick 1 of ' + R.BANK.enh + ' enhancements. <b>Lose:</b> they ride off with ' + L.bank.take + ' of your gold. Their points hit your health as at any table.</p>' +
-      '<p>Either way, the teller will cash in health for gold afterwards.</p><div class="btns"><button class="btn" data-act="closesheet">Back</button></div>';
+      (R.BANK.teller[L.act] ? '<p>Either way, the teller will cash in health for gold afterwards.</p>' : '') + '<div class="btns"><button class="btn" data-act="closesheet">Back</button></div>';
     const O = R.OBJECTIVES[L.obj.id], n = starsNow(L), pay = R.PAY[L.kind];
-    const row = (k, what) => '<tr' + (k === n ? ' class="now"' : '') + '><td>' + '★'.repeat(k) + '</td><td><b>' + what + '</b><br>' + pay[k] + ' gold' + (k > 1 ? ' + ' + PRIZE[L.kind][k] : '') + '</td></tr>';
+    const tw = !!(L.foe && L.foe.twins);
+    const row = (k, what) => '<tr' + (k === n ? ' class="now"' : '') + '><td>' + '★'.repeat(k) + '</td><td><b>' + what + '</b><br>' + (tw ? 'No gold: 900 and a pardon, on delivery' : pay[k] + ' gold') + (k > 1 ? ' + ' + PRIZE[L.kind][k] : '') + '</td></tr>';
     return '<h2>Wanted: ' + esc(F.name) + ', ' + F.hp + ' health</h2>' + abil + how +
       '<table class="paytable">' + row(1, 'Bring them in') + row(2, 'And the bonus, or within ' + par + ' hands') + row(3, 'The bonus and within ' + par + ' hands') + '</table>' +
       '<p><b>Bonus:</b> ' + esc(O.text) + ' (' + esc(R.objProgress(L)) + '). This is hand ' + L.handNo + '.</p>' +
@@ -3648,6 +3701,17 @@ html.art .coach { border-radius: 0; }
              'Sold! I\u2019d say \u201cuse it wisely\u201d, but I\u2019ve seen you bid.', 'Pleasure. Don\u2019t tell my wife what I charged you. She thinks I\u2019m honest.'],
     broke: ['Lookin\u2019s free, partner.', 'Come back when the bounty\u2019s paid.', 'Window-shopping\u2019s free. The window\u2019s extra.']
   };
+  /* (2026-12-08, act2 DRAFT-2 [2.4f]) CON RAIL's candy butcher: a convict like everybody aboard. No stagecoach, and
+     nobody but your partner says "partner" on the train. */
+  const CON_KEEPER = {
+    hello: ['Papers! Peanuts! Read all about the robbery you\u2019re in!', 'Candy, cigars, alibis. Alibis are extra.', 'Forty convicts and nowhere to get off. Best day of my life.',
+            'Everything\u2019s for sale. I\u2019m doing six years for credit.', 'Mind the pickle barrel.', 'Ah, a customer! Or a robber. Either way, browse.',
+            'If you can\u2019t find it, I\u2019ve got it. If you can, it costs more.'],
+    thanks: KEEPER.thanks.filter(x => !/partner/.test(x)),
+    broke: ['Lookin\u2019s free.', 'Come back when you\u2019ve robbed somebody.', 'Window-shopping\u2019s free. The window\u2019s extra.'],
+    posting: 'A deputy\u2019s badge. Sold six today. All to convicts.', bought: ['Pin it inside your coat. Tin\u2019s not popular on this train.']
+  };
+  const keeperOf = L => R.conRail(L) && L.act === 2 ? CON_KEEPER : KEEPER;
   /* ---------------- one-screen stops: the General Store and the hotel (2026-11-01) ---------------- */
   /* The goods as things on the counter: a card in a stand, an enhancement's tin, a buff's sheriff's star, the
      tonic, the Doc's bag, the marked deck, the posting, the crate out back, a lasso for turning a card loose. */
@@ -4110,10 +4174,11 @@ html.art .coach { border-radius: 0; }
     if (!P.shopSel || P.shopSel.key !== key) P.shopSel = { key, i: null, card: null };
     const S = P.shopSel, goods = goodsOf(L), g = S.i == null ? null : goods.find(x => String(x.i) === String(S.i));
     const sold = (L.stock || []).filter(it => it.sold).length, cheapest = Math.min.apply(null, goods.filter(x => !x.sold).map(x => x.price).concat([Infinity]));
-    const said = P.bought && P.bought.key === key && P.bought.sold === sold && BOUGHT[P.bought.type];
-    const say = g ? (g.price > L.gold ? 'Lookin\u2019s free, partner. ' : '') + SAYS[g.type](g)
+    const K = keeperOf(L), con = K === CON_KEEPER;
+    const said = P.bought && P.bought.key === key && P.bought.sold === sold && (con && P.bought.type === 'posting' ? CON_KEEPER.bought : BOUGHT[P.bought.type]);
+    const say = g ? (g.price > L.gold ? K.broke[0] + ' ' : '') + (con && g.type === 'posting' ? CON_KEEPER.posting : SAYS[g.type](g))
       : said ? said[sold % said.length]
-      : (k => k[((L.path || []).length + sold) % k.length])(sold ? KEEPER.thanks : L.gold < cheapest ? KEEPER.broke : KEEPER.hello);
+      : (k => k[((L.path || []).length + sold) % k.length])(sold ? K.thanks : L.gold < cheapest ? K.broke : K.hello);
     const ruled = g && typeof g.i === 'number' && !g.needs && L.stock[g.i] && !R.buyable(L, L.stock[g.i]) && L.gold >= g.price && !g.sold;
     const can = g && !g.sold && L.gold >= g.price && (!g.needs || S.card) && !(g.type === 'release' && L.owned.length < 2) && !ruled;
     const why = !g ? '' : g.sold ? 'Sold.' : L.gold < g.price ? 'Not enough gold (' + g.price + 'g)' : g.needs && !S.card ? 'Tap a card in your saddlebag' : g.type === 'release' && L.owned.length < 2 ? 'Keep at least one card' :
@@ -4138,7 +4203,7 @@ html.art .coach { border-radius: 0; }
   // the hotel's choices: what each is, where it is in Dustwater's room (art pixels), what it needs from your bag
   function campOpts(L) {
     const hx = R.hexed(L).length, o = [
-      { id: 'rest', no: 'BED', label: 'Rest', short: '+' + R.restOf(L) + ' health', at: [128, 60], name: 'Sleep it off', text: 'A night in a real bed: +' + R.restOf(L) + ' health.', act: 'Turn in for the night' },
+      { id: 'rest', no: 'BED', label: 'Rest', short: '+' + R.restOf(L) + ' health', at: [128, 60], name: 'Sleep it off', text: (R.conRail(L) && L.act === 2 ? 'A nap in a guard\u2019s bunk: +' : 'A night in a real bed: +') + R.restOf(L) + ' health.', act: R.conRail(L) && L.act === 2 ? 'Take a nap' : 'Turn in for the night' },
       { id: 'polish', no: 'LAMP', label: 'Polish', short: 'a card +1', at: [90, 50], name: 'Polish a card by lamplight', text: '+1 rank on a card you own, for the whole run (nothing goes past the Ace).', need: 'polish', off: !R.polishable(L).length && 'Nothing left to polish' },
       { id: 'cleanse', no: 'BASIN', label: 'Doc', short: hx ? 'lift a hex' : 'no hexes', at: [20, 44], edge: true, name: 'See the Doc', text: hx ? 'The Doc lifts a hex off a card (' + hx + ' on the cards).' : L.act < 2 ? 'Hexes arrive in Act II.' : 'No card is hexed.', need: 'hexed', off: !hx && 'No card is hexed' },
       { id: 'shop', no: 'WINDOW', label: 'Store', short: 'go shopping', at: [42, 26], name: R.kindName(L.act, 'store'), text: 'Buy cards, an enhancement or a buff; turn a card loose. Shopping is your one thing here.', act: 'Go to the store' }];
@@ -4159,7 +4224,7 @@ html.art .coach { border-radius: 0; }
     const slip = o ? '<h3>' + esc(o.name) + '</h3><p>' + esc(o.text) + '</p><div class="btns"><button class="btn" data-act="campdo"' + ((o.need && !S.card) || o.off ? ' disabled' : '') + '>' + esc(o.off || verb) + '</button></div>'
       : tip ? '<div class="coachline"><span class="face svg">' + partnerFace(L.partner) + '</span><p>' + esc(tip.text) + '</p></div><div class="btns"><button class="btn alt" data-tip="' + tip.id + '">Got it</button></div>'
       : (L.stopQuip ? stopSays(L) : '<h3>Do one thing here</h3>') + '<p class="hint">' + (L.note ? esc(L.note) + ' ' : '') + (L.act === 1 ? 'Tap something in the room, or a key below.' : 'Pick a key below.') + '</p>';
-    return sceneHTML(L, 'hotel', L.act === 1 ? null : 'Do one thing tonight.', hots) +
+    return sceneHTML(L, 'hotel', L.act === 1 ? null : R.conRail(L) && L.act === 2 ? 'The guards\u2019 bunks. The guards are in the luggage van. Do one thing.' : 'Do one thing tonight.', hots) +
       '<div class="keys" style="--kc:' + Math.min(4, Math.ceil(opts.length / Math.ceil(opts.length / 4))) + '">' + opts.map(x => '<button class="key' + (S.id === x.id ? ' sel' : '') + '" data-hot="' + x.id + '" data-no="' + x.no + '"' + (x.off ? ' disabled' : '') + '>' + esc(x.label) + '<small>' + esc(x.short) + '</small></button>').join('') + '</div>' +
       '<div class="oslip">' + slip + '</div>' + bagHTML(L, o && !o.off ? o.need : null, null, S.card, o && o.need === 'hexed' ? 'Hexed cards' : null) +
       '<div class="ofoot"><button class="btn alt" data-act="cashin"' + (R.canCash(L) ? '' : ' disabled') + '>' + (L.cashed ? 'Cashed in' : 'Cash in: ' + R.CASH.health + ' health \u2192 ' + R.CASH.gold + 'g') + '</button></div>';
@@ -4271,11 +4336,20 @@ html.art .coach { border-radius: 0; }
     const door = L.bank.stage === 'door', won = !door && L.result && L.result.won, set = CLERK[door ? 'door' : won ? 'won' : 'lost'][L.act === 2 ? 2 : 1];
     return stopScene(L.act === 2 ? 'wall_express' : 'wall_bank', L.act === 2 ? 'gJmc2' : 'gJmc1', set[(L.level + (L.path || []).length) % set.length]);
   }
+  /* Pettibone's niece's bunny (2026-12-08, act2 DRAFT-2 [2.4c], [2.6]): a toy rabbit with a red ribbon, in art pixels
+     (12 x 16, drawn here, no bake), passed up the train gang to gang. It sits by the dealer's elbow at every CON RAIL
+     fight from carriage 2 (R.bunnyHere), on the throttle in the cab, and back in its box at the end. */
+  const BUNNY_PX = ['..oo....oo..', '.owpo..opwo.', '.owpo..opwo.', '.owpo..opwo.', '.owwoooowwo.', 'owwwwwwwwwwo', 'owwewwwwewwo', 'owwwwnnwwwwo',
+    '.owwwwwwwwo.', '..orrrrrro..', '.owwwrrwwwo.', 'owwwwwwwwwwo', 'owwwwwwwwwwo', 'owwwwwwwwwwo', '.owwwwwwwwo.', '..oooooooo..'];
+  const BUNNY_INK = { o: '#2a1b16', w: '#f4ead8', p: '#e8a0a8', e: '#2a1b16', n: '#d9707e', r: '#c0201a' };
+  const BUNNY_SVG = (() => { let r = ''; BUNNY_PX.forEach((row, y) => [...row].forEach((c, x) => { if (BUNNY_INK[c]) r += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + BUNNY_INK[c] + '"/>'; }));
+    return '<svg viewBox="0 0 12 16" shape-rendering="crispEdges" aria-hidden="true">' + r + '</svg>'; })();
+  const bunnyOn = L => !!L && L.mode !== 'standard' && (R.bunnyHere(L) || (L.kind === 'boss' && R.conRail(L) && L.act === 2 && R.boxed(L)));
   function buildStage(L, felt, k) {
     const look = lookOf(L), fig = (key, side) => '<div class="fig ' + side + '"><img src="' + artURL('table/fig_' + key + '.webp') + '" alt=""></div>';
     felt.innerHTML = '<div class="stage"><div class="wall" style="background-image:url(' + artURL('table/' + wallKey(L) + '.webp') + ')"></div>' +
       fig(look[0], 'w') + fig(look[1], 'e') + intentsHTML(L) + '<div class="nanfig' + (NOART ? '' : ' px') + '">' + (NOART ? partnerFace(L.partner || 'nan') : partnerFace(L.partner || 'nan').replace(/<span class="pxwrap face"[\s\S]*<\/span>$/, '') + pxPartner(L.partner || 'nan', false)) + '</div>' +
-      '<div class="tbl" style="background-image:url(' + artURL('table/table.webp') + ')"></div><div class="plate"></div></div><div class="dyn"></div>';
+      '<div class="tbl" style="background-image:url(' + artURL('table/table.webp') + ')"></div>' + (bunnyOn(L) ? '<div class="bunny' + (L.kind === 'boss' ? ' cab' : '') + '" title="The bunny">' + BUNNY_SVG + '</div>' : '') + '<div class="plate"></div></div><div class="dyn"></div>';
     felt.classList.toggle('dressed', look.every(x => !STAGE.figs.length || STAGE.figs.includes(x)));
   }
   const restartFx = (el, cls) => { if (!el) return; el.classList.remove('hit', 'gloat', 'cheer', 'shot', 'shake'); void el.offsetWidth; el.classList.add(cls); };
@@ -4410,12 +4484,15 @@ html.art .coach { border-radius: 0; }
     // go anticlockwise and didn't know why)
     const widder = L.phase === 'hand' && h.dir === -1 && h.phase !== 'bid' ? '<div class="dirnote" aria-label="Widdershins: play goes the other way round">\u21ba Widdershins: play goes the other way round</div>' : '';
     felt.querySelector('.dyn').innerHTML = seat(1, 'west', 'West') + seat(2, 'north', PN()) + seat(3, 'east', 'East') + zone + bidWonHTML(L) + widder +
-      (re ? '<div class="bubble nanbubble">' + esc(re.text) + '</div>' : '') +
+      (re ? '<div class="bubble nanbubble">' + esc(re.text) + '</div>' : '') + (gangSayNow(L) && !compact ? '<div class="bubble gangbubble">' + gangSayHTML(L.gangSay) + '</div>' : '') +
       (L.dare && !L.dare.done && L.dare.hand === L.handNo && L.phase === 'hand' && h.phase !== 'bid' ? '<div class="darenote">Joker\u2019s dare: ' + esc(DARE_SHORT[L.dare.id] || '') + '</div>' : '');
     felt.querySelectorAll('.feltcoach').forEach(x => x.remove());
     stageFx(L, felt);
     powerCues(L, felt);
   }
+  // a line from the gang in play (R.CON_CAB): said for the hand it was said in
+  const gangSayNow = L => !!L && !!L.gangSay && L.phase === 'hand' && L.gangSay.level === L.level && L.gangSay.hand === L.handNo;
+  const gangSayHTML = g => '<b>' + esc(g.name) + ':</b> \u201c' + esc(g.text).replace(/\*(.+?)\*/g, '<i>$1</i>') + '\u201d';
   const DARE_SHORT = { take: 'win a trick with him', early: 'play him on the first trick', ace: 'take one of their Aces with him', last: 'win the last trick with him' };
   function renderHand() {
     const L = P.L, h = L.h, hand = h.hands[0];
@@ -4697,6 +4774,7 @@ html.art .coach { border-radius: 0; }
         '<ul class="lines">' + r.lines.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
         (goal ? '<div class="kv"><span>' + (L.kind === 'bank' ? 'Objective' : 'Bonus') + '</span><span>' + goal + '</span></div>' : '') +
         (over && F ? '<p class="big good">' + esc(F.name) + (L.euchre && L.act === 1 ? ' are beaten!' : L.kind === 'boss' ? ' are brought to justice!' : ' are brought in!') + '</p>' : '') +
+        (over && F && L.you >= F.hp ? conWinSays(L) : '') +
         '<div class="btns"><button class="btn" data-act="next">' + (over ? (L.euchre && L.act === 1 && L.kind === 'boss' && L.boss === 'twins' && !L.escaped ? 'They\u2019re running for the gate!' : 'See the stars') : 'Next hand') + '</button></div>';
     } else if (L.phase === 'over') {
       const r = L.result;
@@ -4710,8 +4788,8 @@ html.art .coach { border-radius: 0; }
       const goal = r.kind === 'boss' ? '' : '<span>' + (r.kind === 'bank' ? 'Objective' : 'Bonus') + '</span><span>' + esc(R.OBJECTIVES[L.obj.id].text) + ': ' + (r.objective ? '<span class="good">done</span>' : '<span class="badc">missed</span>') + '</span>';
       const next = r.kind === 'dance' ? (r.stars === 3 ? 'Pick 1 of 3 enhancements, or keep a card you won.' : r.stars === 2 ? 'Pick 1 of 2 enhancements.' : 'No reward beyond the gold.')
         : r.kind === 'elite' ? (r.stars === 3 ? 'Pick 1 of 2 buffs.' : r.stars === 2 ? 'A buff.' : 'No buff.')
-        : r.kind === 'bank' ? (r.won ? 'Pick 1 of ' + R.BANK.enh + ' enhancements, then ' + R.holdup(L).clerk + '.' : 'Nothing. ' + R.holdup(L).clerk.replace(/^t/, 'T') + ' is still open.')
-        : (r.won ? 'Pick 1 of 3 buffs.' : 'No buff.');
+        : r.kind === 'bank' ? (R.BANK.teller[L.act] ? (r.won ? 'Pick 1 of ' + R.BANK.enh + ' enhancements, then ' + R.holdup(L).clerk + '.' : 'Nothing. ' + R.holdup(L).clerk.replace(/^t/, 'T') + ' is still open.') : r.won ? 'Pick 1 of ' + R.BANK.enh + ' enhancements.' : 'Nothing.')
+        : (r.won ? (r.loot && R.BUFFS[r.loot] ? 'Their loot is yours: ' + R.BUFFS[r.loot].name + '.' : 'Pick 1 of 3 buffs.') : 'No buff.');
       html = '<h2>' + (r.kind === 'boss' ? 'The Showdown is won' : r.kind === 'bank' ? (r.won ? 'The robbery is foiled' : 'The gang gets away') : 'Bounty collected') + '</h2><div class="stars" aria-label="' + r.stars + ' stars">' + stars(r.stars) + '</div>' +
         '<div class="kv">' + (r.kind === 'bank' ? '<span>Score</span><span>you ' + num(r.you) + ', them ' + num(r.opp) + '</span>' :
           '<span>Brought in</span><span>after ' + r.hands + ' hand' + (r.hands > 1 ? 's' : '') + ' ' + (r.fast ? '<span class="good">(par ' + r.par + ')</span>' : '<span class="badc">(par ' + r.par + ')</span>') + '</span>') + goal +
@@ -4720,6 +4798,8 @@ html.art .coach { border-radius: 0; }
         '<div class="btns"><button class="btn" data-act="collect">Collect</button></div>';
       // ESCAPE FROM EUCHRE-KA! (2026-11-08): first the Sheriff's photo with the Twins, the paper, your reply
       if (r.kind === 'boss' && playJail(L)) { showSheet('', null); return; }
+      // (2026-12-08) CON RAIL's cab: the bunny goes back in its box first
+      if (r.kind === 'boss' && playCabWin(L)) { showSheet('', null); return; }
       // a Showdown pays out on the sheriff's desk instead (the pop-up stays for ?fast and without the art)
       if (r.kind === 'boss' && playPaid(L)) { showSheet('', null); return; }
     }
@@ -4893,7 +4973,7 @@ html.art .coach { border-radius: 0; }
     render();
     save();
     // paused while a sheet is open, while the page is hidden (visibilitychange resumes it) or if a move was refused twice
-    if (P.sheet || document.hidden || P.stuck || DEMO || standoffDue(L) || P.ceremony || kitStep(L) === 'closed') return;
+    if (P.sheet || document.hidden || P.stuck || DEMO || standoffDue(L) || P.ceremony || P.doorBeat || kitStep(L) === 'closed') return;
     const w = R.whoseMove(L);
     // your only legal card plays itself (2026-10-30, the review's #2: shorter runs); a setting in the menu
     if (w === 'you' && L.h.phase === 'play' && oneCard() === 'auto') {
@@ -5099,7 +5179,12 @@ html.art .coach { border-radius: 0; }
     if (d.card) { move(L.h.phase === 'kitty' ? 'discard' : L.h.phase === 'swing' ? 'swing' : 'play', d.card); return; }
     if (d.bid) { const m = d.bid.match(/^(\d+)(.+)$/); move('bid', { t: +m[1], s: m[2] }); return; }
     if (d.take) { move('take', d.take); return; }
-    if (d.go) { if (!P.riding) rideTo(d.go, () => move('go', d.go)); return; }
+    if (d.go) {
+      if (P.riding) return;
+      // (2026-12-08) a door beat plays at the carriage door, over the map, and the stop opens after it
+      rideTo(d.go, () => { const beat = doorBeatFor(P.L, d.go); if (beat) playDoorBeat(P.L, beat, () => move('go', d.go)); else move('go', d.go); });
+      return;
+    }
     if (d.choose) { move('choose', d.choose); return; }
     if (d.claim) { move('choose', { claim: d.claim }); return; }
     if (d.enhance) { move('enhance', d.enhance); return; }
@@ -5170,12 +5255,13 @@ html.art .coach { border-radius: 0; }
       case 'sleevemode': P.sleeving = !P.sleeving; render(); break;
       case 'raisebid': P.raiseSeen = 'raise' + L.level + '-' + L.handNo + '-' + (L.redeals || 0); P.bidOpen = true; showSheet('', null); render(); break;
       case 'paydone': { const ul = t.closest('.payout'); if (ul) ul.classList.add('done'); break; }
-      case 'paidskip': endPaid(); move('collect'); break;
+      // (2026-12-08, act2 DRAFT-2 §4.1) a CON RAIL story's Skip lands on the IOU, and the poster folds into your coat
+      case 'paidskip': if (PAID.iou && !$('paid').hidden) { iouAway().then(() => { endPaid(); move('collect'); }); break; } endPaid(); move('collect'); break;
       case 'paidcollect': {
         const st = PAID.stamp, b = $('paid').querySelector('[data-act="paidcollect"]');
-        if (!st) { endPaid(); move('collect'); break; }
+        if (!st) { (PAID.iou ? iouAway() : Promise.resolve()).then(() => { endPaid(); move('collect'); }); break; }
         if (b) b.disabled = true;
-        st().then(() => { if (b) b.disabled = false; endPaid(); move('collect'); });
+        st().then(() => PAID.iou ? iouAway() : null).then(() => { if (b) b.disabled = false; endPaid(); move('collect'); });
         break;
       }
       case 'skipopening': endOpening(); break;
@@ -5976,9 +6062,28 @@ html.art .coach { border-radius: 0; }
      with the Twins as your prisoners (playGazette's first step). Acts II and III are rebuilt in later steps (CON RAIL,
      THE FUGI-TWINS); until then their words only bridge to Bower City. */
   // the note under the payday ledger (2026-11-30, act1-end DRAFT-2 §4.7): in a CON RAIL story your freedom is owed too
-  const LEDGER = { 1: L => 'Owed: ' + (R.HALF_PAID.promised - R.HALF_PAID.paid) + (L.euchre ? ' gold in county scrip, and one pardon. Payable at Bower City.' : ' gold, payable on delivery at Bower City.') };
+  const LEDGER = { 1: L => 'Owed: ' + (R.HALF_PAID.promised - R.HALF_PAID.paid) + (L.euchre ? ' gold in county scrip, and one pardon. Payable at Bower City.' : ' gold, payable on delivery at Bower City.'),
+    // (2026-12-08, act2 DRAFT-2 [2.6]) the cab's desk, CON RAIL only
+    2: L => 'Still owed: ' + (R.HALF_PAID.promised - R.HALF_PAID.paid) + ' gold and a pardon. Payable at Bower City. Next stop.' };
+  const ledgerDue = (L, r) => !!LEDGER[L.act] && (R.halfPaid(L, r.boss || L.boss) || (L.act === 2 && R.conRail(L)));
   // CON RAIL's poster header (DRAFT-2 §4.11): the bunny is missing only if Pettibone ever handed it over
-  const conHead = L => 'Escaped: both Twins.' + (/^jail:/.test(L.saidFair || '') ? ' Missing: one bunny.' : '') + ' Still owed: ' + (R.HALF_PAID.promised - R.HALF_PAID.paid) + ' gold and a pardon.';
+  const conHead = L => 'Escaped: both Twins.' + (hasBox(L) ? ' Missing: one bunny.' : '') + ' Still owed: ' + (R.HALF_PAID.promised - R.HALF_PAID.paid) + ' gold and a pardon.';
+  /* (2026-12-08, act2 DRAFT-2 §8) Pettibone's box: only a story that played the jail scene was handed it (a ?fast or
+     older story never was), so every line about the box or the bunny asks first. */
+  const hasBox = L => /^jail:/.test((L && L.saidFair) || '');
+  /* Which CON RAIL story this is for the player (1 = their first): the first plays every line, later ones the bones
+     (DRAFT-2's "Later stories"). Counted on the profile once a story, the first time anything asks; R.firstCon reads it. */
+  function conNo(L) {
+    if (!L || !L.euchre || L.mode === 'standard') return 0;
+    if (!L.conNo) {
+      const p = profile();
+      p.conRides = (p.conRides | 0) + 1;
+      L.conNo = p.conRides;
+      try { localStorage.setItem(PROFILE, JSON.stringify(p)); } catch (e) { /* private window */ }
+      save();
+    }
+    return L.conNo;
+  }
   const JOB = {
     1: ['Both Twins, alive, out of the gate at sun-up', 'A thousand gold, dear. That\u2019s a new roof, a new horse, and change for a great deal of pie.'],
     2: ['This train doesn\u2019t stop till the end of the line', 'They\u2019re up in the locomotive, dear. Car by car, through the carriages or over the roofs.'],
@@ -5997,12 +6102,29 @@ html.art .coach { border-radius: 0; }
     const chosen = L.phase !== 'partner';       // a new story: nobody rides with you yet, so nobody speaks
     const con = L.act === 2 && !!L.euchre && L.mode !== 'standard', BB = R.BOSS[L.map.boss];
     const why = L.act === 2 && BB.revenge ? (con && BB.con ? BB.con : BB.revenge) : '';
+    // (2026-12-08, act2 DRAFT-2 §4.5) CON RAIL: Pettibone, at the caboose door, sets the act's want once: the Twins and
+    // the bunny, both up front. He says your name (nobody else is in earshot), and "She's six." only in a first story
+    const pet = con ? petPoster(L) : [];
     b.innerHTML = '<p class="why">' + esc(con ? conHead(L) : J[0]) + '</p><div class="scroll"><div class="wposter" role="img" aria-label="' + esc('Wanted: ' + R.BOSS[L.map.boss].name + ', reward 100 gold') + '">' +
       wantedFace(L.map.boss, L.map.loot, L) + '</div><i class="rod" aria-hidden="true"></i></div>' + (why ? '<p class="why long">' + esc(why) + '</p>' : '') +
+      (pet.length ? '<div class="petsays" aria-live="polite"></div>' : '') +
       // Act II: your partner said all this on the departure platform a moment ago, so the Sheriff speaks alone
       (chosen && !(L.act === 2 && why) ? '<div class="nanline"><b>' + esc(R.PARTNERS[L.partner].name) + ':</b> ' + esc(L.act === 1 && L.euchre && JOB1_SAY[L.partner] ? JOB1_SAY[L.partner] : R.voice(L, J[1])) + '</div>' : '') +
-      '<button class="btn" data-act="takejob">' + (chosen ? 'Let\u2019s ride' : 'Take the job') + '</button>';
+      '<button class="btn" data-act="takejob"' + (pet.length ? ' hidden' : '') + '>' + (chosen ? 'Let\u2019s ride' : 'Take the job') + '</button>';
+    b.onclick = null;
+    if (pet.length) {
+      const go = b.querySelector('[data-act="takejob"]');
+      // (after the poster has unrolled: the balloons fade in at 1.8 s)
+      let pace = null;
+      const begin = () => { if (!pace && b.isConnected && !b.hidden) pace = pacedLines(b.querySelector('.petsays'), pet.map(t => ({ html: sceneSay(L, 'pet', t, 'at the caboose door'), n: t.length })), () => { go.hidden = false; }); };
+      setTimeout(begin, reduceMotion() ? 0 : 1800);
+      b.onclick = ev => { if (ev.target.closest('button')) return; if (!pace) begin(); else pace.next(); };
+    }
     b.hidden = false;
+  }
+  function petPoster(L) {
+    const nm = meName(L), box = hasBox(L);
+    return [(nm ? nm + '. ' : '') + 'Twins went up front.' + (box ? ' So did the bunny.' : '')].concat(box && conNo(L) <= 1 ? ['It was in your custody. She\u2019s six.'] : []);
   }
   /* The partner you just chose has their say, about the ride ahead and what they bring (once, on the map). */
   function partnerSays(L) {
@@ -6019,6 +6141,7 @@ html.art .coach { border-radius: 0; }
   function takeJob() {
     const b = $('bounty'), sc = b.querySelector('.scroll'), target = document.querySelector('.wanted');
     if (b.hidden) return;
+    b.onclick = null;
     if (sc && target && target.getBoundingClientRect && !reduceMotion()) {
       const a = sc.getBoundingClientRect(), t = target.getBoundingClientRect();
       b.classList.add('away');
@@ -6039,6 +6162,7 @@ html.art .coach { border-radius: 0; }
     if (FAST || !S || !document.documentElement.classList.contains('art')) return false;
     if (P.paidFor === key) return !$('paid').hidden;
     P.paidFor = key;
+    PAID.iou = R.halfPaid(L, r.boss || L.boss) && !!L.euchre;
     const run = ++PAID.run, alive = () => PAID.run === run && !$('paid').hidden;
     const g = $('paid'), wall = g.querySelector('.pwall'), deskEl = g.querySelector('.pdesk'), poster = g.querySelector('.pposter'), glove = g.querySelector('.pglove');
     const boss = R.BOSS[r.boss || L.boss], k = Math.max(2, Math.min(4, Math.floor(innerWidth / 125)));
@@ -6116,7 +6240,7 @@ html.art .coach { border-radius: 0; }
       const led = document.createElement('div');
       led.className = 'ledger';
       led.style.left = l0[0] + 'px'; led.style.top = l0[1] + 'px'; led.style.width = (l1[0] - l0[0]) + 'px';
-      led.innerHTML = '<h3>BOUNTY PAID</h3>' + payoutHTML(r, L.gold) + (R.halfPaid(L, r.boss || L.boss) && LEDGER[L.act] ? '<p class="lnote">' + esc(LEDGER[L.act](L)) + '</p>' : '');
+      led.innerHTML = '<h3>BOUNTY PAID</h3>' + payoutHTML(r, L.gold) + (ledgerDue(L, r) ? '<p class="lnote">' + esc(LEDGER[L.act](L)) + '</p>' : '');
       g.appendChild(led);
       countUp(led.querySelector('.payout'));
       // a coin hops from the sheriff's stack to the ledger for every line that paid
@@ -6144,9 +6268,29 @@ html.art .coach { border-radius: 0; }
       '<polygon points="' + pts + '" fill="none" stroke="#f1dfb6" stroke-width="1.6" transform="translate(50 50) scale(.8) translate(-50 -50)"/>' +
       '<text x="50" y="' + (word.length > 4 ? 55 : 56.5) + '" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="' + (word.length > 4 ? 11.5 : 17) + '" letter-spacing="' + (word.length > 4 ? 0.3 : 1) + '" fill="#f1dfb6">' + word + '</text></g></svg>';
   }
+  /* (2026-12-08, act2 DRAFT-2 §4.1) the IOU goes with you: stamped where it lies if Skip came before Collect (the
+     scene's own steps stop here), then folded in half, in half again, and down into your coat at the foot of the
+     screen. It's the reward note Act III needs, and the Twins will wear it. Resolves when it's gone. */
+  async function iouAway() {
+    const g = $('paid'), poster = g.querySelector('.pposter'), glove = g.querySelector('.pglove'), st = poster.querySelector('.pstamp');
+    const wait = ms => new Promise(res => setTimeout(res, ms)), rm = reduceMotion();
+    PAID.run++; PAID.stamp = null;
+    g.querySelectorAll('.pbtns button').forEach(b => { b.disabled = true; });
+    glove.style.display = 'none';
+    g.querySelectorAll('.px path').forEach(p => { p.classList.add('go'); if (p.getAnimations) p.getAnimations().forEach(a => a.cancel()); p.style.strokeDashoffset = 0; });
+    if (st && !st.classList.contains('on')) { st.classList.add('on'); poster.classList.remove('thud'); void poster.offsetWidth; poster.classList.add('thud'); await wait(rm ? 300 : 900); }
+    if (!rm && poster.animate) {
+      // the first function in a transform is applied last, so the move into the coat is in the screen's own pixels
+      const q = poster.getBoundingClientRect(), t = getComputedStyle(poster).transform, base = t && t !== 'none' ? t + ' ' : '';
+      const dx = Math.round(innerWidth / 2 - q.left - q.width / 2), dy = Math.round(innerHeight + 40 - q.top);
+      await poster.animate([{ transform: base + 'scale(1, 1)' }, { transform: base + 'scale(1, .5)', offset: 0.35 }, { transform: base + 'scale(.5, .5)', offset: 0.6 },
+        { transform: 'translate(' + dx + 'px, ' + dy + 'px) ' + base + 'scale(.1, .1)', opacity: 0.4 }], { duration: 1100, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+    }
+    g.querySelectorAll('.pbtns button').forEach(b => { b.disabled = false; });
+  }
   function endPaid() {
     PAID.run++;
-    PAID.stamp = null;
+    PAID.stamp = null; PAID.iou = false;
     const g = $('paid');
     if (!g || g.hidden) return;
     g.hidden = true;
@@ -6162,7 +6306,7 @@ html.art .coach { border-radius: 0; }
     if (FAST || L.act < 2 || P.actCardFor === key) return;
     P.actCardFor = key;
     if (L.act === 2 && L.map && L.map.side) { if (L.mode !== 'standard' && !L.saidFair && !L.euchre) playGazette(L); else playDepart(L); return; }
-    if (L.act === 3 && L.map) { playArrive(L); return; }
+    if (L.act === 3 && L.map) { if (R.conRail(L)) { playCrash(L); return; } playArrive(L); return; }
     $('actcard').className = '';
     const card = $('actcard'), S = window.TITLE_SCENE, art = document.documentElement.classList.contains('art');
     const A = { 2: ['ACT II', 'CON RAIL', 'Next stop: Bower City. No other stops.', 'All aboard, dear! Bower City and the other nine hundred gold, with the Twins locked in the prison car.'],
@@ -6184,16 +6328,16 @@ html.art .coach { border-radius: 0; }
   const standKey = L => L.rs + ':' + (L.mode || 'story') + ':' + L.level;
   const standoffDue = L => !FAST && !DEMO && !!L && L.phase === 'hand' && L.kind !== 'chase' && L.handNo === 1 && !!L.h && L.h.phase === 'bid' && !L.h.bids.length && !L.redeals && P.drawnFor !== standKey(L);
   function renderStandoff() {
-    const L = P.L, s = $('standoff'), due = standoffDue(L) && !$('game').hidden && !P.sheet;
+    const L = P.L, s = $('standoff'), due = standoffDue(L) && !$('game').hidden && !P.sheet && !P.doorBeat;
     document.body.classList.toggle('standing', due);
     if (!due) { if (!s.hidden && !s.classList.contains('bang')) s.hidden = true; return; }
     const key = standKey(L);
     if (s.dataset.key !== key || s.hidden) {
       const t = R.taunt(L), look = L.mode === 'standard' ? L.std.look : lookOf(L);
       // a Card table or a Duel opens with an insult, and your partner answers it (2026-11-03)
-      const duel = L.mode !== 'standard' && (L.kind === 'dance' || L.kind === 'elite') ? R.insult(L) : null;
+      const duel = L.mode !== 'standard' && (L.kind === 'dance' || L.kind === 'elite') ? R.insult(L) : t.bunny ? { text: t.text, back: t.back } : null;
       if (duel) t.text = duel.text;
-      const first = firstTalk(L), talk = first || twinsTalk(L);
+      const first = firstTalk(L), talk = first || twinsTalk(L) || conTalk(L);
       clearTimeout(TALK.timer); TALK.lines = talk; TALK.i = -1; TALK.first = !!first;
       s.onpointerup = null;
       // the table's own size (2026-11-04, the user's: the gang one size from here to the play), one smaller only on
@@ -6206,15 +6350,15 @@ html.art .coach { border-radius: 0; }
         s.style.setProperty('--k', k); s.style.setProperty('--cut', cut);
         // with a comeback under the stage, the stage sits higher so the comeback clears NOW DRAW!
         const tall = (112 - cut) * k;
-        s.style.setProperty('--st', Math.round(duel ? Math.max(120, (innerHeight - tall) * 0.3) : Math.max(150, (innerHeight - tall) * 0.42)) + 'px');
+        s.style.setProperty('--st', Math.round(duel && duel.back ? Math.max(120, (innerHeight - tall) * 0.3) : Math.max(150, (innerHeight - tall) * 0.42)) + 'px');
       };
       place();
       s.innerHTML = '<div class="sstage"><i class="swall" style="background-image:url(' + artURL('table/' + wallKey(L) + '.webp') + ')"></i>' +
         (look ? look.map((f, i) => '<img class="sfig ' + (i ? 'e' : 'w') + '" src="' + artURL('table/fig_' + f + '.webp') + '" alt="">').join('') : '') +
-        '<img class="stable" src="' + artURL('table/table.webp') + '" alt=""></div>' +
+        '<img class="stable" src="' + artURL('table/table.webp') + '" alt="">' + (bunnyOn(L) ? '<i class="sbunny' + (L.kind === 'boss' ? ' cab' : '') + '">' + BUNNY_SVG + '</i>' : '') + '</div>' +
         (talk ? '<div class="stand"></div><div class="backline"></div><div class="gplate">' + esc(t.who) + '</div>' :
         '<div class="stand"><div class="say" role="status"><b>' + esc(t.who) + '</b><p>\u201c' + esc(t.text) + '\u201d</p></div></div>' +
-        (duel ? '<div class="backline"><div class="say back" role="status"><span class="face svg">' + partnerFace(L.partner) + '</span><p><b>' + esc(PN()) + '</b>' + (/^\(/.test(duel.back) ? esc(duel.back) : '\u201c' + esc(duel.back) + '\u201d') + '</p></div></div>' : '')) +
+        (duel && duel.back ? '<div class="backline"><div class="say back" role="status"><span class="face svg">' + partnerFace(L.partner) + '</span><p><b>' + esc(PN()) + '</b>' + (/^\(/.test(duel.back) ? esc(duel.back) : '\u201c' + esc(duel.back) + '\u201d') + '</p></div></div>' : '')) +
         '<div class="dwrap"><button class="btn draw" data-act="draw">NOW DRAW!</button><small>Tap to draw your cards</small></div>' +
         (talk ? '<button class="tskip" type="button">Skip \u203a</button>' : '');
       if (talk) s.classList.add('talking');
@@ -6260,6 +6404,74 @@ html.art .coach { border-radius: 0; }
       { who: 'e', name: 'THE TWINS', text: 'I’m keeping score.' }
     ];
   }
+  /* (2026-12-08, act2 DRAFT-2 [2.5], [2.4c]) what's said on a won fight's last sheet in a CON RAIL story: the Twins
+     come quietly at carriage 4 (and your partner, in a first story, doesn't like it); the first bunny you beat was
+     passed up the train a hand ago. */
+  const TWINS_LED = { horse: 'Nobody\u2019s that easy to lead, partner. I\u2019d know.', nan: 'Such nice manners, dear. I\u2019d count the spoons.',
+    showboat: 'No chase? No struggle? Folks, I want my money back.', sharp: 'Two Twins, no struggle. I don\u2019t like that number.',
+    quiet: '(walks behind the Twins, and doesn\u2019t blink.)' };
+  function conWinSays(L) {
+    if (!R.conRail(L) || L.act !== 2 || !L.foe) return '';
+    const out = [];
+    if (L.foe.twins) {
+      out.push(sceneSay(L, 'elder', 'We\u2019ll come quietly. Lead on.'), sceneSay(L, 'dir', '(They fall in behind you.)'));
+      if (conNo(L) <= 1) out.push(sceneSay(L, 'partner', TWINS_LED[L.partner] || TWINS_LED.horse));
+    }
+    // the first fight won with the bunny on the felt: it's already gone on up the train (once a story, kept on the run)
+    if (R.bunnyHere(L) && (L.bunnyWonAt == null || L.bunnyWonAt === L.level)) { L.bunnyWonAt = L.level; out.push(sceneSay(L, 'dir', R.CON_TABLE.bunnyWon)); }
+    return out.length ? '<div class="ssays">' + out.join('') + '</div>' : '';
+  }
+  /* CON RAIL's talks over the standoff (2026-12-08, act2 DRAFT-2 [2.5], [2.6]): the Twins at carriage 4, waiting for
+     you in stripes; the ringleaders in the cab (conCabTalk). A first story plays every line, a later one the bones. */
+  function conTalk(L) {
+    if (FAST || DEMO || !L || !R.conRail(L) || L.act !== 2) return null;
+    if (L.kind === 'elite' && L.foe && L.foe.twins) {
+      const T = 'THE TWINS';
+      return (conNo(L) <= 1 ? [{ who: 'dir', text: '(The Twins, in stripes taken in at the waist. Two chairs empty.)' }] : []).concat([
+        { who: 'you', text: 'Why stop?' }, { who: 'w', name: T, text: 'The company.' },
+        { who: 'w', name: T, text: 'We\u2019ve three Jacks between us.' }, { who: 'e', name: T, text: 'The fourth\u2019s in solitary.' }]);
+    }
+    // (2026-12-08, act2 DRAFT-2 [2.5c]) roof 7: the secret's carriers blurt it, the poster's own word, in place of the
+    // insult and comeback; every story
+    if (L.foe && L.foe.tipoff && R.COUNTER[L.foe.tipoff]) {
+      const N = String(L.foe.name || 'The gang').toUpperCase();
+      return [{ who: 'w', name: N, text: 'Whatever you do, don’t tell them about the ' + (L.foe.tipoff === 'sharps' ? 'signals' : 'bluff') + '.' },
+        { who: 'e', name: N, text: '…Why would you say that?' }];
+    }
+    if (L.kind === 'boss') return conCabTalk(L);
+    return null;
+  }
+  /* The cab (2026-12-08, act2 DRAFT-2 [2.6]): the bunny on the throttle (if Pettibone ever handed you its box), the
+     ringleaders asking their cousins up front, the Twins (behind you since carriage 4) declining from the back line,
+     then the rule: the Sharps' Looker names a real card he found in your boots in the tunnel; the Hustlers swear
+     they're hopeless, and in a first story your partner teaches the misere. Later stories play the same lines but
+     the lesson. */
+  const CAB_FAMILY = { sharps: 'Cousins! Up front with us. Family rides free.', hustlers: 'Little brothers! Up front with us. Family rides free.' };
+  const CAB_TIP = { horse: 'They want no tricks. Hand them one. Lead low.', nan: 'They\u2019re trying to lose, dear. Don\u2019t you let them.',
+    showboat: 'They\u2019re throwing the show, folks! One trick ruins it.', sharp: 'Six tricks to lose. We need them to take one. Lead low.',
+    quiet: '(lays their lowest card face up, and looks at you.)' };
+  const RANK_WORD = { A: 'Ace', K: 'King', Q: 'Queen', J: 'Jack', 10: 'ten', 9: 'nine', 8: 'eight', 7: 'seven', 6: 'six', 5: 'five', 4: 'four' };
+  const cardWords = c => c === 'JK' ? 'Joker' : (RANK_WORD[E.rankOf(c)] || E.rankOf(c)) + ' of ' + E.NAME[E.suitOf(c)];
+  // the card the Sharps found in your boots: your best enhanced card, or your best card
+  function bootCard(L) {
+    const own = (L.owned || []).slice(), v = c => (c === 'JK' ? 30 : E.RANKV[E.rankOf(c)] || 0) + (L.mods && L.mods[c] ? 100 : 0);
+    return own.length ? own.sort((a, b) => v(b) - v(a) || (a < b ? -1 : 1))[0] : null;
+  }
+  function conCabTalk(L) {
+    const b = L.boss;
+    if (b !== 'sharps' && b !== 'hustlers') return null;
+    const N = R.BOSS[b].name.toUpperCase(), out = [];
+    if (hasBox(L)) out.push({ who: 'dir', text: '(The cab. The bunny is propped on the throttle, driving.)' });
+    out.push({ who: 'w', name: N, text: CAB_FAMILY[b] }, { who: 'twin', text: 'No, thank you. We\u2019re being delivered.' });
+    if (b === 'sharps') {
+      const c = bootCard(L);
+      out.push({ who: 'e', name: N, text: 'Dark in that tunnel. We looked in your boots.' + (c ? ' Nice ' + cardWords(c) + '.' : '') });
+    } else {
+      out.push({ who: 'w', name: N, text: 'We\u2019re terrible at cards. Watch.' }, { who: 'e', name: N, text: 'He\u2019s terrible! I\u2019ve seen him!' });
+      if (conNo(L) <= 1) out.push({ who: 'pal', text: CAB_TIP[L.partner] || CAB_TIP.horse });
+    }
+    return out;
+  }
   function firstTalk(L) {
     if (FAST || DEMO || !L || !L.euchre || L.act !== 1 || L.kind !== 'dance'|| (L.actLevels | 0) !== 0 || L.partner !== 'horse' || L.mode === 'standard') return null;
     if (profile().firstTable) return null;
@@ -6285,7 +6497,8 @@ html.art .coach { border-radius: 0; }
     if (x.who === 'w' || x.who === 'e') return '<div class="say t-' + x.who + '" role="status"><b>' + esc(x.name) + '</b><p>' + (x.act ? '<i>(' + esc(x.act) + ')</i> ' : '') + '\u201c' + esc(x.text) + '\u201d</p></div>';
     if (x.who === 'dir') return '<div class="say back dir" role="status"><p><i>' + esc(x.text) + '</i></p></div>';
     if (x.who === 'you') return '<div class="say back you" role="status"><p><b>' + esc(meName(L) || 'You') + '</b>\u201c' + esc(x.text) + '\u201d</p></div>';
-    return '<div class="say back" role="status"><span class="face svg">' + partnerFace(L.partner) + '</span><p><b>' + esc(PN()) + '</b>\u201c' + esc(x.text) + '\u201d</p></div>';
+    if (x.who === 'twin') return '<div class="say back twin" role="status">' + figFace('gJtwp') + '<p><b>The Twins</b>\u201c' + esc(x.text) + '\u201d</p></div>';
+    return '<div class="say back" role="status"><span class="face svg">' + partnerFace(L.partner) + '</span><p><b>' + esc(PN()) + '</b>' + (/^\(/.test(x.text) ? esc(x.text) : '\u201c' + esc(x.text) + '\u201d') + '</p></div>';
   }
   // fit the stage to the longest balloon above it and the longest under it, then clear both for the first line
   function talkFit(s, talk, clash, smaller) {
@@ -6419,15 +6632,17 @@ html.art .coach { border-radius: 0; }
     };
   }
   // the story's speakers, each in their own face (DRAFT-2 \u00a76: every balloon used to wear the sheriff's star)
-  const SAY_FIG = { sher: 'gKsher', pet: 'gJpet', elder: 'gJtwp', younger: 'gJtwp', scoop: REPORTER };
-  const SAY_WHO = { sher: 'Sheriff Hardcastle', pet: 'Deputy Pettibone', elder: 'The Twins', younger: 'The Twins', scoop: 'Scoop Malone' };
+  const SAY_FIG = { sher: 'gKsher', pet: 'gJpet', elder: 'gJtwp', younger: 'gJtwp', scoop: REPORTER, you: 'you', sharps: 'pKX', hustlers: 'pJY' };
+  const SAY_WHO = { sher: 'Sheriff Hardcastle', pet: 'Deputy Pettibone', elder: 'The Twins', younger: 'The Twins', scoop: 'Scoop Malone', sharps: 'The Card Sharps', hustlers: 'The Hustlers' };
   /* One balloon of a story scene: a SAY_WHO key, 'partner' (yours, in their face), or 'dir' (what is seen: italics, no
      face; INMATE comes out as the stamp). `act` is an aside in brackets after the name. */
   function sceneSay(L, w, t, act) {
     if (w === 'dir') return '<p class="sdir"><i>' + esc(t).replace('INMATE', '<span class="inmate">INMATE</span>') + '</i></p>';
     const p = w === 'partner' && (R.PARTNERS[L.partner] || R.PARTNERS.horse);
     const face = p ? '<span class="face svg">' + partnerFace(p.id) + '</span>' : SAY_FIG[w] ? figFace(SAY_FIG[w]) : '<span class="face svg">' + pwSvg('star') + '</span>';
-    return '<div class="say">' + face + '<p><b>' + esc(p ? p.name : SAY_WHO[w] || w) + (act ? ' <i>(' + esc(act) + ')</i>' : '') + ':</b> ' + esc(t) + '</p></div>';
+    // (2026-12-08) you speak in your own figure's face, under your name once you've given it
+    const who = p ? p.name : w === 'you' ? meName(L) || 'You' : SAY_WHO[w] || w;
+    return '<div class="say">' + face + '<p><b>' + esc(who) + (act ? ' <i>(' + esc(act) + ')</i>' : '') + ':</b> ' + esc(t) + '</p></div>';
   }
   /* The end of Act I (2026-11-08, STORY-PLAN.md [1.8]-[1.9]; rewritten 2026-11-30 from the act1-end room's DRAFT-2
      \u00a74.5-4.6, on the user's "Yes, use their picks"): in the gatehouse jail the Sheriff poses with the Twins behind bars
@@ -6548,6 +6763,41 @@ html.art .coach { border-radius: 0; }
     };
     return true;
   }
+  /* The cab won (2026-12-08, act2 DRAFT-2 [2.6]): "Bunny. Box. Now." The ringleader puts it back in Pettibone's box,
+     meekly, reads its tag, asks the niece's age and drops his pocket watch in too, "From the family." Then your
+     partner. Later stories: the order, the box, your partner. Only a story that was handed the box; once a fight
+     (P.cabFor), and then the desk as ever. */
+  const CAB_WIN_PAL = { horse: ['(carries the box in her teeth, very gently)'], nan: ['Give it here. I\u2019ll mend that ear on the way, dear.'],
+    showboat: ['Folks, I give you: the bunny!', 'bows for it'], sharp: ['One bunny, one box, one niece. The only sum on this train that adds up.'],
+    quiet: ['(closes the lid, gently.)'] };
+  const CABK = { pace: null };
+  function playCabWin(L) {
+    const r = L.result, card = $('actcard'), b = r && (r.boss || L.boss);
+    if (FAST || DEMO || !L.euchre || L.mode === 'standard' || L.act !== 2 || !R.conRail(L) || !r || r.kind !== 'boss' || !hasBox(L) || !(b === 'sharps' || b === 'hustlers')) return false;
+    const key = L.rs + ':' + L.level;
+    if (P.cabFor === key) return card.classList.contains('cabwin');
+    P.cabFor = key;
+    const first = conNo(L) <= 1, pal = CAB_WIN_PAL[L.partner] || CAB_WIN_PAL.horse;
+    const lines = [['you', 'Bunny. Box. Now.'], ['dir', '(He puts it in the box, meekly. Then reads its tag.)']].concat(first ? [[b, '\u2026How old\u2019s the niece?'], ['you', 'Six.'],
+      ['dir', '(He drops his pocket watch in too.)'], [b, 'From the family.']] : [], [['partner', pal[0], pal[1]]]);
+    if (CABK.pace) CABK.pace.stop();
+    DEPART.timers.forEach(clearTimeout);
+    card.onpointerdown = null;
+    card.className = 'cabwin on';
+    card.style.backgroundImage = '';
+    card.innerHTML = '<div class="dsays" aria-live="polite"></div><div class="dbtns" hidden><button class="btn" type="button" data-cabdone="1">To the desk</button></div><button class="pskip" type="button">Skip \u203a</button>';
+    const bt = card.querySelector('.dbtns'), sk = card.querySelector('.pskip');
+    CABK.pace = pacedLines(card.querySelector('.dsays'), lines.map(([w, t, act]) => ({ html: sceneSay(L, w, t, act), n: t.length })), () => { bt.hidden = false; sk.hidden = true; });
+    card.onclick = ev => {
+      if (ev.target.closest('.pskip')) { CABK.pace.skip(); return; }
+      if (!ev.target.closest('[data-cabdone]')) { if (!CABK.pace.over) CABK.pace.next(); return; }
+      CABK.pace.stop(); CABK.pace = null;
+      card.onclick = null;
+      card.className = ''; card.innerHTML = '';
+      render();
+    };
+    return true;
+  }
   function endJail(L) {
     JAILK.timers.forEach(clearTimeout); JAILK.timers = [];
     if (JAILK.pace) JAILK.pace.stop();
@@ -6656,15 +6906,23 @@ html.art .coach { border-radius: 0; }
     DEPART.raf = requestAnimationFrame(frame);
     DEPART.timers = [setTimeout(said, 5400)];
   }
-  // the platform's voices (DRAFT-2 §4.9): the Sheriff's parade, your INMATE ink, a seat by the Twins, your partner, Scoop
+  /* The platform's voices (act1-end DRAFT-2 §4.9; act2 DRAFT-2 §4.3, 2026-12-08): the Sheriff's parade; your one ask,
+     and Pettibone's answer, the 900 and the pardon on delivery of both Twins (the player's want for the act, said once);
+     your INMATE ink on the hand that isn't holding his box; a seat by the Twins; your partner; Scoop. A later story
+     keeps the bones: the parade, the hand, "Prison car.", the Twins, your partner. */
   const DEPART_SAY = {
     partner: { horse: 'Cattle car for me, partner. I’ve told the cows who I am.', nan: 'A prison car, dear. In my day you had to rob a bank to get a seat in one.',
                showboat: 'A car full of convicts! What a house!', sharp: 'Forty convicts, one sheriff, one door. I’ll sit near the door.',
                quiet: '(The Quiet One sits facing the Twins, and doesn’t blink.)' },
-    lines: L => [['sher', 'Every convict in the county, one train, into Bower City. Voters love a parade.', 'on the caboose’s back platform'],
-                 ['dir', '(Pettibone turns your hand over: INMATE.)'], ['pet', 'Prison car. Till Bower City.'],
-                 ['elder', 'We saved you a seat.', 'from the prison car'],
-                 ['partner', DEPART_SAY.partner[L.partner] || DEPART_SAY.partner.horse], ['scoop', 'Nothing ever happens on trains.']]
+    lines: L => {
+      const first = conNo(L) <= 1, owed = R.HALF_PAID.promised - R.HALF_PAID.paid;
+      return [['sher', 'Every convict in the county on one train. Voters love a parade.', 'on the caboose’s back platform']]
+        .concat(first ? [['you', 'And my ' + (owed === 900 ? 'nine hundred' : R.thousands(owed)) + '?'], ['pet', 'On delivery. Both Twins. Your pardon too.']] : [])
+        .concat([['dir', hasBox(L) ? '(Pettibone turns over your free hand, the one not holding his box: INMATE.)' : '(Pettibone turns your hand over: INMATE.)'],
+                 ['pet', 'Prison car. Till Bower City.'], ['elder', 'We saved you a seat.', 'from the prison car'],
+                 ['partner', DEPART_SAY.partner[L.partner] || DEPART_SAY.partner.horse]])
+        .concat(first ? [['scoop', 'Nothing ever happens on trains.']] : []);
+    }
   };
   /* Nan's unlock (2026-11-30, act1-end DRAFT-2 §4.8: it was on the departure, among the platform's voices): on the
      Twins' reward pick, the first time any story beats them (profile.nanMet), unless she rode with you. P.nanFor keeps
@@ -6687,6 +6945,8 @@ html.art .coach { border-radius: 0; }
      at them); the Sheriff, who locked himself in the caboose alone; Pettibone's fact. The last line waits for a tap,
      and the scene ends in the dark: the poster is the daylight. Once a story (L.sawTunnel), CON RAIL stories only;
      returns false otherwise, and All aboard just ends the departure. */
+  const TUNNEL_DOOR = [['Pettibone! I’m the SHERIFF!', 'It locks from your side, sir.'], ['Pettibone! Shoot the lock!', 'You’re behind it, sir.'],
+    ['Pettibone! Uncouple the train!', 'You’re the end that comes off, sir.']];
   function playTunnel(L) {
     if (FAST || !L || !L.euchre || L.mode === 'standard' || L.act !== 2 || L.sawTunnel) return false;
     L.sawTunnel = true;
@@ -6699,9 +6959,13 @@ html.art .coach { border-radius: 0; }
     card.style.backgroundImage = '';
     card.innerHTML = '<div class="tbox" aria-live="polite"></div><button class="tgo" type="button" aria-label="Go on" hidden>▸</button><button class="pskip" type="button">Skip ›</button>';
     const say = (who, t, act) => ({ html: '<div class="say"><p><b>' + esc(who) + (act ? ' <i>(' + esc(act) + ')</i>' : '') + '</b>“' + esc(t) + '”</p></div>', n: t.length });
-    const lines = [{ html: '<p class="sdir"><i>Black. A tunnel.</i></p>', n: 16 }, { html: '<b class="sfx">CLANK!</b>', n: 6 },
-      say('A voice', gang[0]), say('Another voice', gang[1]),
-      say('Sheriff Hardcastle', 'Pettibone! I’m the SHERIFF!', 'through the caboose door'), say('Deputy Pettibone', 'It locks from your side, sir.')];
+    const dir = t => ({ html: '<p class="sdir"><i>' + esc(t) + '</i></p>', n: t.length });
+    // (2026-12-08, act2 DRAFT-2 §4.4) something lifts the bunny in the dark, so "Missing: one bunny." has happened; and
+    // the caboose door's exchange cycles story to story, all fact, so Pettibone never jokes
+    const door = TUNNEL_DOOR[(Math.max(1, conNo(L)) - 1) % TUNNEL_DOOR.length];
+    const lines = [dir('Black. A tunnel.'), { html: '<b class="sfx">CLANK!</b>', n: 6 },
+      say('A voice', gang[0]), say('Another voice', gang[1])].concat(hasBox(L) ? [dir('(Something opens the bunny’s box. Shuts it. Lighter.)')] : [],
+      [say('Sheriff Hardcastle', door[0], 'through the caboose door'), say('Deputy Pettibone', door[1])]);
     const go = card.querySelector('.tgo'), sk = card.querySelector('.pskip');
     const pace = pacedLines(card.querySelector('.tbox'), lines, () => { go.hidden = false; sk.hidden = true; });
     card.onclick = ev => {
@@ -6712,6 +6976,100 @@ html.art .coach { border-radius: 0; }
       endDepart();
     };
     return true;
+  }
+  /* The crash (2026-12-08, act2 DRAFT-2 [2.7], STORY-PLAN [2.7]): CON RAIL's Act II ends after Collect and any buff
+     pick, on the tunnel's black card (the crash plate comes later, with the same facts). The fireman drives on to a
+     brass band; the Sheriff, locked in his caboose, hears it's his own rally and that the train doesn't stop there,
+     and pulls the emergency brake. In the dark, hands take your hat and your coat, and a voice says "Suits me." (it
+     pays off the photo's "Nice hat." / "Suits you." / "For now."). The barker outside calls it the four o'clock
+     wreck, early, and two pairs of boots run off into the midway. Later stories drop your partner and the barker.
+     Once a story (L.sawCrash); then the Act III poster, as after the arrival it stands in for. Never in ?fast. */
+  const CRASH_PAL = { horse: 'I\u2019ve landed on another horse, partner. Wooden. We\u2019re not speaking.', nan: 'Not the bunny, dear!',
+    showboat: 'And that, folks, is how you make an entrance!', sharp: 'Seven carriages. One engine. Rails: none.', quiet: '(holds their hat on with both hands.)' };
+  function playCrash(L) {
+    if (FAST || DEMO || !L || L.sawCrash) return false;
+    L.sawCrash = true;
+    save();
+    const card = $('actcard'), first = conNo(L) <= 1, p = R.PARTNERS[L.partner] || R.PARTNERS.horse;
+    DEPART.timers.forEach(clearTimeout);
+    cancelAnimationFrame(DEPART.raf);
+    card.onpointerdown = null;
+    card.className = 'tunnel crash on';
+    card.style.backgroundImage = '';
+    card.innerHTML = '<div class="tbox" aria-live="polite"></div><button class="tgo" type="button" aria-label="Into the Fair" hidden>\u25b8</button><button class="pskip" type="button">Skip \u203a</button>';
+    const say = (who, t, act) => ({ html: '<div class="say"><p><b>' + esc(who) + (act ? ' <i>(' + esc(act) + ')</i>' : '') + '</b>' + (/^\(/.test(t) ? esc(t) : '\u201c' + esc(t) + '\u201d') + '</p></div>', n: t.length });
+    const dir = t => ({ html: '<p class="sdir"><i>' + esc(t) + '</i></p>', n: t.length });
+    const sfx = (t, fx) => ({ html: '<b class="sfx">' + t + '</b>', n: 6, fx });
+    const shake = () => { if (reduceMotion()) return; card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); };
+    const pal = L.partner === 'nan' && !hasBox(L) ? null : CRASH_PAL[L.partner] || CRASH_PAL.horse;
+    const boots = 'Two pairs of boots run off into the midway: one in your hat, one in your coat.';
+    const lines = [dir('(The fireman has the throttle. Somewhere ahead, a brass band.)'),
+      say('Sheriff Hardcastle', 'Pettibone! Is there a crowd?', 'back in the caboose'), say('Deputy Pettibone', 'Your rally, sir. We don\u2019t stop there.'),
+      dir('(In the caboose, the Sheriff finds the emergency brake.)'), sfx('SCREEEECH!'), sfx('CRASH!', shake)]
+      .concat(first && pal ? [say(p.name, pal)] : [],
+        [dir('(Hands in the dark: your hat, your coat. Stripes on you both.)'), say('A voice', 'Suits me.')],
+        first ? [say('The barker', 'That was the four o\u2019clock wreck, folks. It\u2019s early.', 'outside')] : [],
+        [{ html: '<div class="board"><small>ACT III</small><b>THE COUNTY FAIR</b><span>' + esc(boots) + '</span></div>', n: boots.length }]);
+    const go = card.querySelector('.tgo'), sk = card.querySelector('.pskip');
+    const pace = pacedLines(card.querySelector('.tbox'), lines, () => { go.hidden = false; sk.hidden = true; });
+    card.onclick = ev => {
+      if (ev.target.closest('.pskip')) { pace.skip(); return; }
+      if (!pace.over) { pace.next(); return; }
+      card.onclick = null;
+      pace.stop();
+      endDepart();
+    };
+    return true;
+  }
+  /* The door beats (2026-12-08, act2 DRAFT-2 [2.5b], STORY-PLAN [2.5]): on CON RAIL's train, stepping into carriage 3
+     (floor 2) or carriage 6 (floor 5), either lane, plays a few balloons over the map before the stop opens. Door 3 is
+     the cows, a first story's only: the Sheriff, locked in his caboose, mistakes them for a crowd. Door 6 is Scoop
+     Malone, every route, once a story, with his spare plate: the photo before he cut you out (you, the Sheriff and two
+     Twins). Take it and the run keeps it (L.plate: Act II's evidence, read by the evidence build, STORY-PLAN F8, when
+     it comes); later stories play the caption and the plate. It plays over the map at the carriage door, and the
+     stop opens (then) when it's done; while it's up P.doorBeat holds the standoff and the house. Never in ?fast;
+     story mode only. */
+  const DOOR_BEAT = {
+    cows: [['dir', '(The train slows for cows on the line.)'], ['sher', 'Pettibone! Have we stopped? Is there a crowd?', 'back in the caboose'],
+           ['pet', 'Cows, sir.'], ['sher', 'Undecided, then.']],
+    scoop: [['dir', '(Scoop Malone steps over an escaped convict, red lamp in hand.)'], ['scoop', 'Quiet trip.', null, 'first'],
+            ['scoop', 'Spare plate. Nobody wants the uncropped one. You\u2019re in it.']]
+  };
+  function doorBeatFor(L, id) {
+    if (FAST || DEMO || !L || !L.euchre || L.mode === 'standard' || L.act !== 2 || !R.conRail(L) || id === 'boss' || !L.map || !L.map.floors) return null;
+    const n = R.node(L, id);
+    if (!n) return null;
+    if (n.f === 2 && !L.sawCows && conNo(L) <= 1) return 'cows';
+    if (n.f === 5 && !L.sawScoop) return 'scoop';
+    return null;
+  }
+  function playDoorBeat(L, beat, then) {
+    if (beat === 'cows') L.sawCows = true; else L.sawScoop = true;
+    save();
+    const card = $('actcard'), first = conNo(L) <= 1;
+    P.doorBeat = beat;
+    DEPART.timers.forEach(clearTimeout);
+    cancelAnimationFrame(DEPART.raf);
+    card.onpointerdown = null;
+    card.className = 'doorbeat on';
+    card.style.backgroundImage = '';
+    const btns = beat === 'scoop' ? '<button class="btn" type="button" data-plate="1">Take it</button><button class="btn alt" type="button" data-plate="0">Leave it</button>'
+      : '<button class="btn" type="button" data-plate="">Go on</button>';
+    card.innerHTML = '<div class="dsays" aria-live="polite"></div><div class="dbtns" hidden>' + btns + '</div><button class="pskip" type="button">Skip \u203a</button>';
+    const lines = DOOR_BEAT[beat].filter(x => x[3] !== 'first' || first).map(([w, t, act]) => ({ html: sceneSay(L, w, t, act || undefined), n: t.length }));
+    const bt = card.querySelector('.dbtns'), sk = card.querySelector('.pskip');
+    const pace = pacedLines(card.querySelector('.dsays'), lines, () => { bt.hidden = false; sk.hidden = true; });
+    card.onclick = ev => {
+      if (ev.target.closest('.pskip')) { pace.skip(); return; }
+      const b = ev.target.closest('[data-plate]');
+      if (!b) { if (!pace.over) pace.next(); return; }
+      if (b.dataset.plate) { L.plate = b.dataset.plate === '1'; save(); }
+      card.onclick = null;
+      pace.stop();
+      P.doorBeat = null;
+      endDepart();
+      then();
+    };
   }
   /* Act III opens on the train pulling into the County Fair at dusk (the user's, 2026-11-02), the departure's other
      end, in three depths (the user's: "the gates in the background, the station in the foreground, the train in the
@@ -6820,7 +7178,7 @@ html.art .coach { border-radius: 0; }
   }
   function endDepart() {
     const card = $('actcard');
-    if (!['depart', 'arrive', 'gazette', 'tunnel'].some(c => card.classList.contains(c))) return;     // (the finale is an .arrive too)
+    if (!['depart', 'arrive', 'gazette', 'tunnel', 'doorbeat'].some(c => card.classList.contains(c))) return;     // (the finale is an .arrive too)
     DEPART.timers.forEach(clearTimeout);
     card.classList.remove('on', 'said');
     card.onpointerdown = null;
@@ -6851,11 +7209,15 @@ html.art .coach { border-radius: 0; }
     gag: ['Every auction', 'hush', 'Partner gagged'], marked: ['Every deal', 'card', 'None of yours'], snakebite: ['Every trick they take', 'drop', 'Per trick \u22125'],
     bushwhack: ['When your team wins the bid', 'boot', 'West leads'], tough: ['All fight', 'shield', null], lucky: ['Every deal', 'card', 'Stacked deal'],
     deadeye: ['Every hand that hurts you', 'eye', 'Hits \u00d71.5'], locked: ['Every deal', 'chain', 'A card chained'], ticking: ['By the second trick', 'fuse', 'Play it by trick 2'],
-    nokitty: ['Every hand', 'card', 'No kitty'],
+    nokitty: ['Every hand', 'card', 'No kitty'], threejacks: ['Every deal', 'card', 'Three Jacks'],
     facekitty: ['While you bid', 'card'], dealerleads: ['The first trick', 'boot'], promenade: ['The first trick', 'boot'], corner: ['Every trick', 'turn'], reverse: ['The first trick', 'turn'],
     allemande: ['Whenever a bower is played', 'card'], grand: ['Before play, every hand', 'card']
   };
   const SAYPW = ['Mind this one, dear: ', 'Careful, dear: ', 'Watch them, dear: ', 'And this, dear: '];
+  // (2026-12-08, act2 DRAFT-2 F5) each partner's own frame for a power; the Quiet One only taps it
+  const SAYPW_BY = { horse: ['Ears up, partner: '], showboat: ['Folks, tonight\u2019s twist: '], sharp: ['Rule one, partner: '] };
+  const sayPw = (L, i, p) => { if (L.partner === 'quiet') return '(taps the card twice)';
+    const f = SAYPW_BY[L.partner] || SAYPW; return R.voice(L, f[i % f.length] + p.text.charAt(0).toLowerCase() + p.text.slice(1)); };
   // a fight's powers, in the order they're played: the gang's tricks, its table rule, a Showdown's own rule
   function powersOf(L) {
     if (L.mode === 'standard' || !L.foe) return [];
@@ -6891,7 +7253,7 @@ html.art .coach { border-radius: 0; }
       c.innerHTML = (fr && fr.width ? '<img class="cfig" src="' + fig.src + '" alt="" style="left:' + fr.left + 'px;top:' + fr.top + 'px;width:' + fr.width + 'px;height:' + fr.height + 'px' + (p.who === 'w' ? ';scale:-1 1' : '') + '">' : '') +
         '<div class="pcard"><div class="kind pw-' + p.cls + '">' + W[0] + '</div><div class="icon pwbg-' + p.cls + '">' + pwSvg(p.icon) + '</div><h2>' + esc(p.name) + '</h2><p>' + esc(p.text) + '</p>' +
         (p.when ? '<div class="when">When: ' + esc(p.when) + '</div>' : '') + '<span class="stampk pw-' + p.cls + '">' + W[1] + '</span></div>' +
-        '<div class="pline"><span class="face svg">' + partnerFace(L.partner) + '</span><span><b>' + esc(PN()) + ':</b> ' + esc(R.voice(L, SAYPW[(i - 1) % SAYPW.length] + p.text.charAt(0).toLowerCase() + p.text.slice(1))) + '</span></div>' +
+        '<div class="pline"><span class="face svg">' + partnerFace(L.partner) + '</span><span><b>' + esc(PN()) + ':</b> ' + esc(sayPw(L, i - 1, p)) + '</span></div>' +
         '<div class="ctap">' + (i < ps.length ? 'Tap for the next' : 'Tap to play') + ' (' + i + ' of ' + ps.length + ')</div>';
       const card = c.querySelector('.pcard'), cr = card.getBoundingClientRect(), pl = c.querySelector('.pline');
       if (fr && fr.width) { card.style.setProperty('--fx', (fr.left + fr.width / 2 - cr.left - cr.width / 2) + 'px'); card.style.setProperty('--fy', (fr.top + fr.height / 2 - cr.top - cr.height / 2) + 'px'); }
