@@ -163,14 +163,14 @@
           { dir: 'You ride in, up the street through the ruins and out of sight. The gates shut behind you.' },
           { all: [{ go: 'you', to: away, ms: OFF, ease: 'lin' }].concat(ctx.pal ? [{ seq: [{ hold: 450 }, { go: 'pal', to: awayPal, ms: OFF, ease: 'lin' }] }] : [],
             [{ seq: [{ hold: ctx.pal ? 1900 : 1300 }, { all: doors('shut', 1500) }] }]) },
-          { sfx: 'THUD', at: mouth, shake: 2, stop: 80 }, { hold: 500 },
+          { sfx: 'THUD', at: mouth, shake: 2, stop: 80 }, { music: 'drop' }, { hold: 500 },
           { say: 'sher', text: 'Splendid! …Pettibone, who was that?' }, { say: 'pet', topper: true, text: 'A dead man, sir.' }, { hold: 400 },
-          { dir: 'EXT. EUCHRE-KA!, INSIDE THE WALL. The ruins. Nobody in the street.' },
+          { dir: 'EXT. EUCHRE-KA!, INSIDE THE WALL. The ruins. Nobody in the street.' }, { music: 'act1-map' },
           // the cut, and you just out of its shot, in the same instant
           { all: [{ cam: M.start[1], at: START_AT }, { go: 'you', to: [M.start[0], inY], ms: 0 }].concat(ctx.pal ? [{ go: 'pal', to: [M.palStart[0], inY + 22], ms: 0 }] : []) },
           { hold: 900 },
           { all: ride(M.start, M.palStart, 2300, 'out') }]
-          : [{ all: ride(M.start, M.palStart, 3400, 'inout').concat([{ cam: M.start[1], at: START_AT, ms: 3400 }, { seq: [{ hold: 1100 }, { all: doors('shut', 900) }, { sfx: 'THUD', at: mouth, shake: 2, stop: 80 }] }]) }],
+          : [{ all: ride(M.start, M.palStart, 3400, 'inout').concat([{ cam: M.start[1], at: START_AT, ms: 3400 }, { seq: [{ hold: 1100 }, { all: doors('shut', 900) }, { sfx: 'THUD', at: mouth, shake: 2, stop: 80 }, { music: 'act1-map' }] }]) }],
         // at the crossroads they turn side on: how the map draws them standing there
         [{ face: 'you', to: 'r' }], ctx.pal ? [{ face: 'pal', to: 'r' }] : [], [{ hold: 350 }])
     });
@@ -186,13 +186,13 @@
         /* 1. WHY YOU CAME. The gates are shut. You come up the road through the siege camp, the camera with you;
            Pettibone steps out and stops you; you show him the poster; he turns his back on you to call the Sheriff. */
         { id: 'G01', dir: 'EXT. THE ROAD TO EUCHRE-KA!, THROUGH THE SIEGE CAMP. SUNSET. The gates are shut. You ride up. Deputy Pettibone steps into the road.', steps: [
-          { cam: 'foot' }, { hold: 450 },
+          { music: 'act1-camp' }, { cam: 'foot' }, { hold: 450 },
           { all: ride(M.halt, M.pal, UP, 'out').concat([
             { cam: gy, at: 0.4, ms: UP },
             { seq: [{ hold: 150 }, { note: camp, text: 'Day four hundred. Siege is going great.', ms: 1500 }] },
             { seq: [{ hold: 1300 }, { note: M.lookout, text: 'Got eyes on a suspect. It’s you.', ms: 1700 }] },
             { seq: [{ hold: 1500 }, { emote: 'pet', text: '!', ms: 450 }, { go: 'pet', to: M.block, ms: 750, face: 'm' }] }]) },
-          { sfx: 'WHOA!', on: 'you', dy: -14, shake: 1 },
+          { sfx: 'WHOA!', on: 'you', dy: -14, shake: 1 }, { music: 'act1-gate' },
           { say: 'pet', text: 'Hold it. Nobody goes in.' }] },
         { id: 'G01b', dir: 'You hold up a poster: WANTED, THE TWINS.', steps: [
           { all: [{ raise: 'you', text: 'WANTED: THE TWINS', cls: 'wanted', hold: 2700 }, { seq: [{ hold: 600 }, { say: 'you', text: 'I’m here for the Twins.' }] }] },
@@ -201,7 +201,7 @@
           { say: 'pet', text: 'Sheriff! Your poster’s caught something.' }] },
         { id: 'G02', dir: 'Sheriff Hardcastle, shaking hands with nobody, sees you.', steps: [
           { emote: 'sher', text: '!', ms: 450 }, { all: [{ go: 'sher', to: M.talk, ms: 800, face: 'm' }, { face: 'pet', to: 'm' }] }, { hop: 'sher' },
-          { say: 'sher', text: 'Ah! A voter!' }] },
+          { music: 'sting', id: 'sting-sheriff' }, { say: 'sher', text: 'Ah! A voter!' }] },
         { id: 'G03', steps: [{ say: 'you', text: 'Bounty hunter.' }, { hold: 300 }] },
         { id: 'G04', steps: [{ say: 'sher', text: 'Even better. Voters want roads.' }, { say: 'pet', topper: true, text: 'This one wants paying, sir.' }] },
 
@@ -211,13 +211,13 @@
           { say: 'sher', text: 'In there! Euchre-ka! The safest town in Bower County.' },
           { say: 'sher', text: 'The gold ran out and everybody left.' },
           { say: 'sher', text: 'So I walled it in and put every crook in the county inside.' },
-          { emote: 'sher', text: '♪', ms: 500 },
+          { all: [{ emote: 'sher', text: '♪', ms: 500 }, { music: 'sting', id: 'sting-sheriff' }] },
           { say: 'sher', text: 'Crime’s down a hundred percent.' }] },
         { id: 'G06', dir: 'Glass breaks, somewhere in town.', steps: [
-          { sfx: 'CRASH!', at: [M.halt[0], gy - 66], shake: 1, stop: 80 },
+          { music: 'drop' }, { sfx: 'CRASH!', at: [M.halt[0], gy - 66], shake: 1, stop: 80 },
           { all: [{ emote: 'sher', text: '!', ms: 600 }, { emote: 'pet', text: '!', ms: 600 }, { emote: 'you', text: '!', ms: 600 }] },
           { say: 'sher', text: '…Pettibone, what was that?' },
-          { say: 'pet', topper: true, text: 'Crime, sir.' },
+          { say: 'pet', topper: true, text: 'Crime, sir.' }, { music: 'back' },
           { say: 'sher', text: 'Inside the wall! Doesn’t count.' }] },
 
         /* 3. THE TWINS, AND WHY NOW. The fact first: they broke in. The Sheriff knows; it's why the poster is up. */
@@ -228,7 +228,7 @@
           { dir: 'Pettibone holds up the ledger.' }, book,
           { say: 'pet', text: 'Not by my gate, or they’d both be in the ledger.' },
           { say: 'sher', text: 'And now they *run* it. That’s not prison. That’s office.' },
-          { say: 'pet', topper: true, text: 'It’s a saloon, sir. Top of the street.' },
+          { say: 'pet', topper: true, text: 'It’s a saloon, sir. Top of the street.' }, { music: 'sting', id: 'sting-twins' },
           { say: 'sher', text: 'Election’s coming, and the Gazette asks who runs my prison.' }] },
 
         /* 4. THE OFFER, THE ODDS, AND YOUR ANSWER. The whole offer (price, alive, the Gazette's man at sun-up), then
@@ -314,14 +314,14 @@
           { say: 'sher', text: 'I always read out the small print. Afterwards.' },
           { dir: 'Pettibone opens the ledger and reads it off the page.' }, book,
           { say: 'pet', text: '{name}. Stamped. In the ledger.' },
-          { say: 'pet', text: 'Miss sun-up, and you’re an inmate.' },
+          { music: 'drop' }, { say: 'pet', text: 'Miss sun-up, and you’re an inmate.' },
           // nobody speaks; INMATE goes up over you again, and stays there until the hat comes round
           { dir: 'Nobody speaks. INMATE goes up over your head again.' },
           { raise: 'you', text: 'INMATE', cls: 'inmate', keep: true }, { hold: 1500 }] },
 
         /* 8. THE TOLL. The coin takes INMATE's place over your head. */
         { id: 'G14', dir: 'Pettibone holds out his hat.', steps: [
-          { say: 'pet', text: 'Gate toll. Twenty-five cents.' },
+          { music: 'back', ms: 2500 }, { say: 'pet', text: 'Gate toll. Twenty-five cents.' },
           { sfx: 'CLINK', on: 'pet', small: true }, { raise: 'you', text: '25¢', cls: 'coin', hold: 700 },
           { say: 'pet', text: 'Out’s free.' }] },
 
@@ -343,8 +343,8 @@
       // stamp, "Take one.", the pick, and in through the gates
       fast: [
         { id: 'F1', dir: 'EXT. THE GATE OF EUCHRE-KA! SUNSET. Again.', steps: [
-          { cam: 'foot' }, { go: 'pet', to: M.block, ms: 0, face: 'm' }, { go: 'sher', to: M.talk, ms: 0, face: 'm' }, { hold: 300 },
-          { all: ride(M.halt, M.pal, 1900, 'out').concat([{ cam: gy, at: 0.4, ms: 1900 }]) }].concat(greet,
+          { music: 'act1-camp' }, { cam: 'foot' }, { go: 'pet', to: M.block, ms: 0, face: 'm' }, { go: 'sher', to: M.talk, ms: 0, face: 'm' }, { hold: 300 },
+          { all: ride(M.halt, M.pal, 1900, 'out').concat([{ cam: gy, at: 0.4, ms: 1900 }]) }, { music: 'act1-gate' }].concat(greet,
           [{ say: 'sher', text: 'Same terms. Both Twins. This gate, at sun-up. A thousand gold.' }, { set: 'job' }]) }
       ].concat(ctx.name ? [] : askName('F1n'), [
         { id: 'F2', dir: 'Hand stamped, guns taken.', steps: [

@@ -337,7 +337,9 @@
       ['Chained to him nine years. I know every card he holds.', 'Then you both know you\u2019re set.'],
       ['Four hundred days digging with a spoon. Then a train turned up.', 'Hang on to the spoon.'],
       ['Never seen you inside, stranger.', 'We were in the good wing.']],
-    no: /rope out back|a Colt|this saloon/
+    no: /rope out back|a Colt|this saloon/,
+    // (2026-12-11, act3 DRAFT-2 [3.3]) CON RAIL's Fair: no Colt and no saloon; the rope stays, it fits a fugitive now
+    fair: /a Colt|this saloon/
   };
   const boxed = L => /^jail:/.test((L && L.saidFair) || '');
   const firstCon = L => (L.conNo | 0) <= 1;          // the page counts a player's CON RAIL stories (conNo)
@@ -382,7 +384,9 @@
     if (first) return first;
     if (conRail(L) && L.act === 2) return conInsult(L);
     if (L.kind === 'bank') return null;
-    const [text, back] = inside(L) ? dealt(L, 'rumour', RUMOURS, (L.level | 0) - 1) : dealt(L, 'insult', INSULTS, (L.level | 0) - 1);
+    const [text, back] = inside(L) ? dealt(L, 'rumour', RUMOURS, (L.level | 0) - 1)
+      : conRail(L) && L.act === 3 ? dealt(L, 'insult3', INSULTS.filter(([a, b]) => !CON_TABLE.fair.test(a + ' ' + b)), (L.level | 0) - 1)
+      : dealt(L, 'insult', INSULTS, (L.level | 0) - 1);
     return { text, back: silentBack(L, back) };
   }
   /* Your partner's one-off quips (2026-11-03): the first time a run meets each of these, said over the table as the
@@ -467,7 +471,9 @@
     if (L.euchre && L.kind === 'boss' && L.boss === 'twins' && L.act === 1) return { who, text: TWINS_HAIL };
     const b = L.kind === 'bank' ? conInsult(L) : null;
     if (b) return { who, text: b.text, back: b.back, bunny: true };
-    return { who, text: dealt(L, 't:' + pool[0], pool, (L.level | 0) - 1) };
+    const text = dealt(L, 't:' + pool[0], pool, (L.level | 0) - 1);
+    // (2026-12-11, act3 DRAFT-2 [3.3]) nobody but your partner calls you "partner" at CON RAIL's Fair
+    return { who, text: conRail(L) && L.act === 3 ? text.replace(/, partner\b/g, '') : text };
   }
   // (2026-11-17, the writers' room: no number is said; the Twins' lines are the sequence in index.html's twinsTalk)
   const TWINS_HAIL = 'The Twins of Euchre-ka! Holding court.';
@@ -1011,8 +1017,9 @@
                 options: [{ text: 'Take it: your next fight pays double, and its gang has a quarter more health', fx: { next: { double: true, tough: true } } }, { text: 'Leave it on the board', fx: {} }] },
     // the controlled shunt (2026-10-29, the user's idea): swap two carriages ahead on one stretch of line, to replan
     // off the train with the braided tracks (2026-10-30: nothing there is left to switch); the Fair still has him
-    switchman: { name: 'The Switchman', text: 'At a siding the switchman leans on his lever. \u201cWant a couple of cars shuffled up the line? Nobody\u2019ll know.\u201d', acts: [],
-                options: [{ text: 'Throw the switch: swap two carriages on one stretch of line ahead', fx: { shunt: true } }, { text: 'Tip your hat: he hands you 25 gold he found on the tracks', fx: { gold: 25 } }] },
+    // (2026-12-11, act3 DRAFT-2 [3.3]) and he's the Ferris wheel man, since the Fair has no rails to switch
+    switchman: { name: 'The Ferris Wheel Man', text: 'The Ferris wheel man leans on his lever. \u201cWant two booths swapped up the midway? Nobody\u2019ll know.\u201d', acts: [],
+                options: [{ text: 'Pull the lever: swap two stops on one stretch of the midway ahead', fx: { shunt: true } }, { text: 'Thank him kindly: he hands you 25 gold he found under the wheel', fx: { gold: 25 } }] },
     dare:     { name: 'The Gunslinger\u2019s Dare', text: 'A gunslinger dares you to match his fastest shuffle.', acts: [2],
                 options: [{ text: 'Take the dare: pick 1 of 3 enhancements, and one of your cards gets an Itchy Trigger Finger', fx: { enh: 3, hex: { kind: 'itchy', on: 'owned' } } }, { text: 'Decline', fx: {} }] }
   };
@@ -1245,6 +1252,8 @@
      anywhere it was, and nothing on carriage 4 can be the stop you can't read. */
   const CON_SIDE = { twins: 3, floors: [1, 2, 4, 5], inside: ['store', 'event', 'bank', 'water'], roof: ['elite', 'water', 'raffle', 'dance'] };
   const conRail = L => !!L && !!L.euchre && L.mode !== 'standard';
+  // (2026-12-11, act3 DRAFT-2 §4.4) an act's name as the story calls it: CON RAIL's Act III is the Fugi-Twins, at the Fair
+  const actName = (L, a) => (a = a || (L && L.act) || 1) === 3 && conRail(L) ? 'The Fugi-Twins' : E.ACTS[a].name;
   /* The Twins at carriage 4: a Duel's health at their floor, and one rule, theirs (Act I's two red Jacks, now three of
      the four Jacks); no table rule every deal. No bounty gold: theirs is 900 and a pardon, on delivery (the Duel's buff
      prize stays). Measured with tests/fights.js (see TWINS2's note). */
@@ -1380,7 +1389,7 @@
     const seen = [];
     for (const row of floors) for (const n of row) if (n.kind === 'dance' || n.kind === 'elite') n.foe = makeFoe(L, n.kind, eqFloor(n.f, FL), seen);
     L.map = { floors, boss: L.act === 3 && BOSS_POOL[3].includes(L.fairBoss) ? L.fairBoss : E.pick(L, BOSS_POOL[L.act]) };
-    if (L.act === LAST_ACT && L.strangerDue) L.map.boss = 'stranger';
+    if (L.act === LAST_ACT && L.strangerDue && !conRail(L)) L.map.boss = 'stranger';   // (2026-12-11, act3 DRAFT-2 [3.3]: never a CON RAIL Fair's)
     L.map.loot = pickLoot(L);
     dressMap(L);
     L.pos = null; L.path = []; L.route = [];
@@ -1710,7 +1719,7 @@
     L.act++;
     L.actLevels = 0;
     if (!(L.act === 2 && L.euchre && L.mode !== 'standard')) note(L, 'Act ' + ROMAN[L.act - 1] + ' is done. On to ' + E.ACTS[E.actOf(L)].name + '!');
-    if (L.act === 3) note(L, 'Act II is done. On to the County Fair: the 4s to 8s join the deck, hands are 10 cards, and three of your cards are dealt to you.');
+    if (L.act === 3) note(L, (conRail(L) ? '' : 'Act II is done. ') + 'On to the County Fair: the 4s to 8s join the deck, hands are 10 cards, and three of your cards are dealt to you.');
     actStart(L);
   }
 
@@ -1742,7 +1751,7 @@
     L.note = '';
     L.stopQuip = stopQuip(L, kind, id);
     if (kind === 'event') {
-      const fit = Object.keys(EVENTS).filter(id => EVENTS[id].acts.includes(L.act) && !(conRail(L) && L.act === 2 && CON_EVENTS.out.includes(id)));
+      const fit = Object.keys(EVENTS).filter(id => EVENTS[id].acts.includes(L.act) && !(conRail(L) && L.act >= 2 && CON_EVENTS.out.includes(id)));
       const ids = fit.filter(id => !(L.eventsSeen || []).includes(id));
       L.event = nd.event || E.pick(L, ids.length ? ids : fit);
       if (L.event === 'stranger') L.metStranger = true;
@@ -1796,7 +1805,7 @@
     if (L.phase !== 'shunt') return no('no switch to throw');
     if (id === null) { L.shunt = null; note(L, 'You leave the lever alone.'); nextStop(L); return yes(); }
     if (L.shunt.pick === id) { L.shunt.pick = null; return yes(); }
-    if (!shuntable(L).includes(id)) return no(L.shunt.pick ? 'pick a carriage on the same stretch of line' : 'pick a carriage on a stretch ahead with two or more');
+    if (!shuntable(L).includes(id)) return no(L.shunt.pick ? 'pick a stop on the same stretch of the midway' : 'pick a stop on a stretch ahead with two or more');
     if (!L.shunt.pick) { L.shunt.pick = id; return yes(); }
     const a = mapNode(L, L.shunt.pick), b = mapNode(L, id);
     // what a carriage holds, mid-sentence: the gang's name for a fight, else the place ("the sleeper car")
@@ -1804,7 +1813,7 @@
     const kindOf = n => n.kind === 'mystery' ? 'a stop nobody can read' : n.foe ? (n.kind === 'elite' ? 'the duel with ' : 'the table with ') + low(n.foe.name) : low((PLACE[L.act] || {})[n.kind] || KIND_NAME[n.kind]);
     for (const k of ['kind', 'foe', 'contest', 'hid', 'event']) { const t = a[k]; if (b[k] === undefined) delete a[k]; else a[k] = b[k]; if (t === undefined) delete b[k]; else b[k] = t; }
     L.shunted = (L.shunted || []).concat([[a.id, b.id]]);
-    note(L, 'The switchman throws the lever: ' + kindOf(b) + ' and ' + kindOf(a) + ' swap tracks.');
+    note(L, 'The Ferris wheel man pulls his lever: ' + kindOf(b) + ' and ' + kindOf(a) + ' swap places.');
     L.shunt = null;
     nextStop(L);
     return yes();
@@ -2622,7 +2631,7 @@
     if (fx.release && L.owned.length < 2) return no('you have only one card to keep');
     if (fx.gold < 0 && L.gold < -fx.gold) return no('not enough gold');
     if (fx.health < 0 && L.health + fx.health <= 0) return no('that would finish you');
-    if (fx.shunt && !shuntable(L).length) return no('no stretch ahead has two carriages to swap');
+    if (fx.shunt && !shuntable(L).length) return no('no stretch ahead has two stops to swap');
     if (fx.shunt) { L.shunt = { pick: null }; L.phase = 'shunt'; return yes(); }
     if (fx.elixir && (L.elixirs || []).length >= ELIXIR.slots) return no('your satchel is full (three bottles): drink one first');
     if (fx.swap && !L.owned.some(c => c !== 'JK')) return no('you have no card to swap');
@@ -2671,12 +2680,21 @@
   /* (2026-12-08, act2 DRAFT-2 [2.4f]) On CON RAIL's train: Nan's Sewing Circle, the Clumsy Deputy, the Piano Player,
      Double or Nothing and the Telegraph Clerk are town gossip, so they stay off it; Doctor Bellweather and the preacher
      are aboard, stamped like everybody else. */
+  /* (2026-12-11, act3 DRAFT-2 [3.3]) at the Fair, any story: the train's Gossip gets off the train. In CON RAIL's Fair
+     Act II's five stay out, and Doctor Bellweather has a stall (CON_EVENTS.fair). */
+  const EV_FAIR = { apprentice: { text: 'A kid behind the coconut shy offers to teach you a fancy shuffle.' },
+    gossip: { text: 'Word of your bidding is going up and down the midway.' },
+    jig: { name: 'Dynamite under the Pie Tables', text: 'A lit stick of dynamite skids under the pie tables, and everybody passes it on.' } };
+  const eventName = (L, id) => (L && L.act === 3 && EV_FAIR[id] && EV_FAIR[id].name) || EVENTS[id].name;
   const CON_EVENTS = { out: ['knitting', 'cousin', 'fiddler', 'posting', 'telegraph'],
+    fair: { salesman: 'Doctor Bellweather has a stall behind the bandstand. \u201cForty gold. Thirty for the elixir, ten for not noticing your stripes.\u201d' },
     text: { salesman: 'Doctor Bellweather, stovepipe hat and stamped hand, has his sample case open in the aisle. \u201cForty gold. Thirty for the elixir, ten for my honesty.\u201d',
             preacher: 'The prison chaplain, on a crate in the aisle, says the meek shall win the first trick.' } };
   function eventText(L, id) {
     const ev = EVENTS[id];
     if (conRail(L) && L.act === 2 && CON_EVENTS.text[id]) return CON_EVENTS.text[id];
+    if (conRail(L) && L.act === 3 && CON_EVENTS.fair[id]) return CON_EVENTS.fair[id];
+    if (L && L.act === 3 && EV_FAIR[id]) return EV_FAIR[id].text;
     if (id !== 'stranger') return ev.text;
     const m = L.memory, marked = (m && m.marked) || 0;
     const count = !L.daily ? ' A corner of it is marked' + (marked ? ': keep it and that\u2019s ' + Math.min(STRANGER.marks, marked + 1) + ' of ' + STRANGER.marks + '.' : '.') : '';
@@ -3091,12 +3109,18 @@
       sharp: 'The Hustlers bid mis\u00e8re: no tricks at all. Lead low, stay under their card, and one trick sinks them.',
       quiet: 'The Quiet One points up the train at the engine, then lays down their lowest card, slowly.' }
   };
+  const ACT3_TIP = { horse: 'Whole deck now, partner: the little cards are in. Ten each. Don\u2019t bid ten no trumps on hope.',
+    nan: 'The whole deck now, dear: the little cards join in. A failed ten no trumps can finish us, so bid carefully.',
+    showboat: 'Full company tonight, folks: every card in the deck! Ten no trumps is a big finish. Or the last one.',
+    sharp: 'Forty-three cards. Ten each, three in the kitty. A failed ten no trumps: fatal.',
+    quiet: 'The Quiet One fans out the whole deck, little cards and all, and taps a 4.' };
   function coach(L) {
     if (!L.tips) return null;
     // `cap`: a caption with no face, nobody's voice (CON RAIL's map, DRAFT-2 §4.13)
     const tip = (id, text, cap) => L.seen[id] ? null : cap ? { id, text, cap: true } : { id, text: voice(L, text) };
     const ph = L.phase, con = !!L.euchre && L.mode !== 'standard';
-    if (ph === 'actstart' && L.act === 3) return tip('actstart3', 'The County Fair, dear: the little cards join in and we play the whole deck. A failed 10 no trumps can finish us, so bid carefully.');
+    // (2026-12-11, act3 DRAFT-2 §4.4) each partner in their own voice (it was Nan's with "dear" swapped, and the Quiet One said it aloud)
+    if (ph === 'actstart' && L.act === 3) return tip('actstart3', ACT3_TIP[L.partner] || ACT3_TIP.nan);
     // (2026-11-30) CON RAIL's card pick says it all itself (DRAFT-2 §4.12): its act-start tip is cut
     if (ph === 'actstart' && L.act === 2 && con) return null;
     if (ph === 'actstart' && L.act === 2) return tip('actstart2', 'All aboard, dear. Spades and clubs join us on the train, and two of your cards come to you each hand. A black Jack is a bower when black is trumps.');
@@ -3250,7 +3274,7 @@
     if (O && O.kind === 'limit') return 'holding';
     return o.n + ' / ' + o.of;
   }
-  const api = { CON_CAB, CON_EVENTS, CON_SIDE, conRail, TWINS2, makeTwins, TWIN_RULE, BOWER2, BOSS2_TIP, CON_TABLE, CON_BANK, conPick, bunnyHere, firstCon, boxed, FIRST_TABLE, RUMOURS, ACT1_TIPS, MULTI_ELX, multiBottle, WAVES, OVERKILL, STAND_LINE, cutsOf, waveOf, landHit, TAGS, LEAN, leanOf, drawEnh, CARD_MIX, CARD_RECIPE, recipeKey, recipeOf, recipeCheck, LOCKS, storyStats, lockedFor, ORNERY_SAYS, GLUTTON_SAYS, TWINS_HAIL, HALF_PAID, halfPaid, thousands, GATE, ESCAPE, gateDue, escapeDue, chaseLen, chaseAway, HOT, hotStage, hotMult, stoke, BOND, bondOf, GILD, gildStep, LUCK, lucky, jokerOdds, luckyJoker, INSULTS, insult, QUIPS, quipFor, dealt, SILENT_BACKS, POCKETS, ELIXIRS, ELIXIR, drawElixir, gainElixir, canDrink, MIX, mixKey, mixable, canMix, buyable, afterBottles, hotDmg, BUFF_FX, ENH_FX, GUNSMITH, gunMoves, poss, eventText, LAST_STAND, STRANGER, DUEL_RULES, DARES, DARE_LIE, HEAT, heatOdds, MYSTERY, GHOST, ghostFoe, DEBUFFS, LEGEND, fits, legendary, maxHealth, priced, picks, rerollPrice, enhPool, HEXES, BOSS_HEXES, CLEANSE_PRICE, hexed, hexTarget, placeHex, objProgress, HEALTH, FOE, PAR, STACK, TRAIT, TRAITS, GANGS, DUELISTS, DUEL_ABILITIES, abilityOf, makeFoe, gangStrength, stackChance, heal, canCash, fightOver, parOf, LAST_ACT, ROMAN, PARTNERS, OBJECTIVES, BOSS, BOSS_POOL, CALLS, chooseCall, BUFFS, ENH, CURSES, EVENTS, PAY, MAPSHAPE, ROOMS, RAFFLE, genMap, node: mapNode, reachable, floorOf, KIND_NAME, KIND_BY_ACT, kindName, PLACE, BANK, HOLDUP, holdup, bankBounty, bankTake, bankShare, WATER, shuntable, BOUNTY, foeHp, bountyOf, TOWN, REST, restOf, ACT2, ACT3, CASH, runSummary, KITTY, kittyOf, forgeable, removable, GLASS_WINS, ENH_PRICE, REROLL, TONIC,
+  const api = { actName, eventName, EV_FAIR, CON_CAB, CON_EVENTS, CON_SIDE, conRail, TWINS2, makeTwins, TWIN_RULE, BOWER2, BOSS2_TIP, CON_TABLE, CON_BANK, conPick, bunnyHere, firstCon, boxed, FIRST_TABLE, RUMOURS, ACT1_TIPS, MULTI_ELX, multiBottle, WAVES, OVERKILL, STAND_LINE, cutsOf, waveOf, landHit, TAGS, LEAN, leanOf, drawEnh, CARD_MIX, CARD_RECIPE, recipeKey, recipeOf, recipeCheck, LOCKS, storyStats, lockedFor, ORNERY_SAYS, GLUTTON_SAYS, TWINS_HAIL, HALF_PAID, halfPaid, thousands, GATE, ESCAPE, gateDue, escapeDue, chaseLen, chaseAway, HOT, hotStage, hotMult, stoke, BOND, bondOf, GILD, gildStep, LUCK, lucky, jokerOdds, luckyJoker, INSULTS, insult, QUIPS, quipFor, dealt, SILENT_BACKS, POCKETS, ELIXIRS, ELIXIR, drawElixir, gainElixir, canDrink, MIX, mixKey, mixable, canMix, buyable, afterBottles, hotDmg, BUFF_FX, ENH_FX, GUNSMITH, gunMoves, poss, eventText, LAST_STAND, STRANGER, DUEL_RULES, DARES, DARE_LIE, HEAT, heatOdds, MYSTERY, GHOST, ghostFoe, DEBUFFS, LEGEND, fits, legendary, maxHealth, priced, picks, rerollPrice, enhPool, HEXES, BOSS_HEXES, CLEANSE_PRICE, hexed, hexTarget, placeHex, objProgress, HEALTH, FOE, PAR, STACK, TRAIT, TRAITS, GANGS, DUELISTS, DUEL_ABILITIES, abilityOf, makeFoe, gangStrength, stackChance, heal, canCash, fightOver, parOf, LAST_ACT, ROMAN, PARTNERS, OBJECTIVES, BOSS, BOSS_POOL, CALLS, chooseCall, BUFFS, ENH, CURSES, EVENTS, PAY, MAPSHAPE, ROOMS, RAFFLE, genMap, node: mapNode, reachable, floorOf, KIND_NAME, KIND_BY_ACT, kindName, PLACE, BANK, HOLDUP, holdup, bankBounty, bankTake, bankShare, WATER, shuntable, BOUNTY, foeHp, bountyOf, TOWN, REST, restOf, ACT2, ACT3, CASH, runSummary, KITTY, kittyOf, forgeable, removable, GLASS_WINS, ENH_PRICE, REROLL, TONIC,
     TAUNTS, taunt, cardPrice, releasePrice, polishable, enhanceable, claimable, freeBuffs, cantTake, TABLE_RULES, RULE_POOL, ruleOf, sees, SHOP, freshDeal, sleeveSwap, stock, restockPrice, MANNERS, WANTED, wantedFor, wants, dailySeed, dailyTwist, FAIR_GOODS, setQuick, floorsFor, CHASE, chaseRide, CONTEST, RIBBON, ribbonOf, EXPRESS, SIDE, genThreeTrains, DRIVER, COUNTER, makeDriver, ROSTER, partnerOpen, voice, STANDARD, standardFoe, ruleText, newStandard,
     newRun, startLevel, whoseMove, act, aiStep, next, autoLevel, aiFallback, track, trackHand, coach, has };
   if (node) module.exports = api;

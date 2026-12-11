@@ -29,6 +29,8 @@
      give   { give: who, to: who, ms }                      what who holds up goes over to the other
      sfx    { sfx: 'BANG!', on: who | at: [x, y], small, shake, stop, hold }
      cam    { cam: y | 'foot', at, ms }                     the page scrolls: art row y at `at` of the screen's height
+     music  { music: cue | 'drop' | 'back' | 'sting', id }  (2026-12-08) handed to opt.onMusic(step, skipping): a bed for
+                                                            the scene, the bed dropped out and back, or a sting over it
      hold, tap, set, dir, all (steps at once), seq (steps in turn, inside an all)
    A beat is { id, dir, steps }, or { id, ask: { cam, prompt, options: [{ id, label, steps, again }] } } (an answer of
    yours mid-scene: the line tapped is said in your balloon, its steps play, the scene goes on), or { id, choice: { cam, prompt, hint, options: [{ id, label, take, icon, rules,
@@ -52,7 +54,7 @@
   'use strict';
   const SOFT = 64, HARD = 70;
   const READ = n => Math.max(1200, Math.min(3400, 1100 + 28 * n));
-  const STEPS = ['say', 'note', 'go', 'face', 'hop', 'emote', 'raise', 'give', 'sfx', 'cam', 'hold', 'tap', 'set', 'dir', 'all', 'seq'];
+  const STEPS = ['say', 'note', 'go', 'face', 'hop', 'emote', 'raise', 'give', 'sfx', 'cam', 'music', 'hold', 'tap', 'set', 'dir', 'all', 'seq'];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const fmt = s => esc(s).replace(/\*(.+?)\*/g, '<i>$1</i>');     // *draw* is the one markup
   const plain = s => String(s).replace(/\*/g, '');
@@ -318,6 +320,8 @@
       if (s.give) return this.give(s);
       if (s.sfx) return this.sfx(s);
       if (s.cam != null) return this.camStep(s);
+      // the music is the page's: a scene only says what it wants, and a skip says it is skipping (no stings then)
+      if (s.music) { if (this.opt.onMusic && !this.turbo) try { this.opt.onMusic(s, this.skipping); } catch (e) { /* no sound */ } return; }
       if (s.hold != null) return this.wait(s.hold);
       if (s.tap) return this.tapStep();
       if (s.set) { this.state[s.set] = true; this.status(); return; }

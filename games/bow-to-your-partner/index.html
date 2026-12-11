@@ -524,6 +524,23 @@ html.art .oslip { border: 12px solid transparent; border-image: url(art/ui/paper
 #actcard.crash .sfx { font-size: clamp(26px, 9vw, 38px); }
 #actcard.crash .board { max-width: 340px; }
 #actcard.crash.shake .tbox { animation: crashshake .5s steps(2) 1; }
+#actcard.crash .board.boots span { margin: 0; font-size: 16px; line-height: 1.4; }
+/* (2026-12-11, act3 DRAFT-2 [3.1]) waking in the wreck (playWake): the crash's card lifted to afternoon light (the wreck
+   plate comes later, with the same facts), so its speakers are seen now: balloons with faces, as the door beats' */
+#actcard.tunnel.wake { background: linear-gradient(#f8e4b8, #e6b878); color: #3a2a20; }
+#actcard.tunnel.wake .tbox { gap: 10px; }
+#actcard.tunnel.wake .sdir { padding: 6px 12px; background: rgba(255,250,240,.92); color: #3a2a20; border: 2px solid #2a1b16; border-radius: 10px; }
+#actcard.tunnel.wake .say { display: flex; gap: 10px; align-items: flex-start; max-width: 360px; box-sizing: border-box; text-align: left; background: #fffaf0; color: #3a2a20;
+  border: 3px solid #2a1b16; border-radius: 12px; padding: 10px 12px; box-shadow: 0 3px 0 rgba(42,27,22,.35); }
+#actcard.tunnel.wake .say .face { width: 54px; height: 64px; flex: none; }
+#actcard.tunnel.wake .say p { font: 15px/1.35 Bitter, Georgia, serif; color: #3a2a20; }
+#actcard.tunnel.wake .say b { display: inline; margin: 0; font: 700 15px/1.35 Bitter, Georgia, serif; letter-spacing: 0; text-transform: none; color: #3a2a20; }
+#actcard.tunnel.wake .say b i { font-weight: 400; }
+#actcard.tunnel.wake .tgo { color: #7a3b2a; }
+#actcard.tunnel.wake .board b { font-size: clamp(24px, 8vw, 34px); }
+#actcard.tunnel.wake .board b .nw { display: inline; margin: 0; white-space: nowrap; font-size: inherit; color: inherit; }
+#actcard.tunnel.wake.foomp::after { content: ''; position: absolute; inset: 0; background: #fff; pointer-events: none; animation: jflash 1s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { #actcard.tunnel.wake.foomp::after { display: none; } }
 @keyframes crashshake { 0% { translate: -6px 3px; } 25% { translate: 5px -4px; } 50% { translate: -4px -2px; } 75% { translate: 3px 4px; } 100% { translate: 0 0; } }
 #actcard.tunnel .tgo { width: 48px; height: 48px; border: 0; background: none; color: #a89878; font-size: 26px; cursor: pointer; animation: tblink 1.2s steps(2) infinite; }
 @keyframes tblink { 50% { opacity: .25; } }
@@ -657,6 +674,16 @@ html.art .oslip { border: 12px solid transparent; border-image: url(art/ui/paper
 #standoff .sfig.e.hip { animation: sbreathe 2.4s ease-in-out infinite, shiphip .5s ease-in-out 2; }
 @keyframes shiphip { 50% { translate: 0 3px; rotate: -2deg; } }
 .wposter .d s.struck { text-decoration-color: #b8302a; text-decoration-thickness: 3px; }
+/* (2026-12-11, act3 DRAFT-2 §4.3) CON RAIL's Act III poster: the Twins, pictured by your hat brim, a crop of Act I's
+   jail photograph (the Gazette's "unidentified hat"): wall_jail's corner with your figure where the photo left it */
+.wposter .brim { position: relative; display: block; width: 100%; aspect-ratio: 2 / 1; margin: 8px 0; overflow: hidden; border: 2px solid #8a5a2c; background: #2a1b16;
+  filter: grayscale(1) contrast(1.1) sepia(.35); }
+.wposter .brim .bin { position: absolute; left: -354.5%; top: -209%; width: 454.5%; height: 509%; background: center / 100% 100% no-repeat; image-rendering: pixelated; }
+.wposter .brim .bin img, #bounty .wposter .brim .bin img { position: absolute; left: 93%; top: 46%; width: 20%; height: 50%; margin: 0; border: 0; }
+.wposter .brim em { display: none; }
+html:not(.art) .wposter .brim { display: flex; align-items: center; justify-content: center; aspect-ratio: auto; padding: 10px; background: none; filter: none; }
+html:not(.art) .wposter .brim .bin { display: none; }
+html:not(.art) .wposter .brim em { display: block; font: italic 15px/1.3 Georgia, serif; }
 .coach p.narr { font-style: italic; }
 #standoff .draw:focus-visible { outline: 3px solid #fff6d2; outline-offset: 4px; }
 /* a short screen: NOW DRAW! lower and without its hint, so the gang keeps the table's size (2026-11-04) */
@@ -1943,31 +1970,32 @@ html.art .coach { border-radius: 0; }
 <div class="veil" id="veil" hidden><div class="sheet" id="sheet"></div></div>
 
 <!-- ?v=: bump it when the scripts change, so a browser never pairs this page with an old cached script -->
-<script src="btp-engine.js?v=80"></script>
-<script src="btp-ai.js?v=80"></script>
-<script src="btp-run.js?v=80"></script>
-<script src="btp-town.js?v=80"></script>
-<script src="art/dustwater/sprites.js?v=80"></script>
-<script src="btp-train.js?v=80"></script>
-<script src="art/train/sprites.js?v=80"></script>
-<script src="art/title/scene.js?v=80"></script>
-<script src="art/title/cameo.js?v=80"></script>
-<script src="art/title/crossing.js?v=80"></script>
-<script src="art/table/scene.js?v=80"></script>
-<script src="art/table/partners.js?v=80"></script>
-<script src="art/grave/scene.js?v=80"></script>
-<script src="art/paid/scene.js?v=80"></script>
-<script src="art/rooms/scene.js?v=80"></script>
-<script src="art/express/scene.js?v=80"></script>
-<script src="art/country/country.js?v=80"></script>
-<script src="art/fair/sprites.js?v=80"></script>
-<script src="btp-euchreka.js?v=80"></script>
-<script src="art/euchreka/sprites.js?v=80"></script>
-<script src="btp-scene.js?v=80"></script>
-<script src="scenes/gate.js?v=80"></script>
-<script src="btp-music.js?v=80"></script>
-<script src="music/theme.js?v=80"></script>
-<script src="music/westbound.js?v=80"></script>
+<script src="btp-engine.js?v=82"></script>
+<script src="btp-ai.js?v=82"></script>
+<script src="btp-run.js?v=82"></script>
+<script src="btp-town.js?v=82"></script>
+<script src="art/dustwater/sprites.js?v=82"></script>
+<script src="btp-train.js?v=82"></script>
+<script src="art/train/sprites.js?v=82"></script>
+<script src="art/title/scene.js?v=82"></script>
+<script src="art/title/cameo.js?v=82"></script>
+<script src="art/title/crossing.js?v=82"></script>
+<script src="art/table/scene.js?v=82"></script>
+<script src="art/table/partners.js?v=82"></script>
+<script src="art/grave/scene.js?v=82"></script>
+<script src="art/paid/scene.js?v=82"></script>
+<script src="art/rooms/scene.js?v=82"></script>
+<script src="art/express/scene.js?v=82"></script>
+<script src="art/country/country.js?v=82"></script>
+<script src="art/fair/sprites.js?v=82"></script>
+<script src="btp-euchreka.js?v=82"></script>
+<script src="art/euchreka/sprites.js?v=82"></script>
+<script src="btp-scene.js?v=82"></script>
+<script src="scenes/gate.js?v=82"></script>
+<script src="btp-music.js?v=82"></script>
+<script src="music/theme.js?v=82"></script>
+<script src="music/westbound.js?v=82"></script>
+<script src="music/act1.js?v=82"></script>
 <script>
 (function () {
   'use strict';
@@ -2257,6 +2285,7 @@ html.art .coach { border-radius: 0; }
     if (table) renderTable(); else renderScreen();
     renderSheet();
     renderStandoff();
+    score();
   }
 
   /* ---------------- run screens ---------------- */
@@ -2276,7 +2305,7 @@ html.art .coach { border-radius: 0; }
     const L = P.L;
     if (L.mode === 'standard') return '<div class="screenbar"><span class="name">Standard 500 · against ' + esc(L.std.name.replace(/^The /, 'the ')) + '</span>' +
       '<button class="iconbtn" data-act="rules">Rules</button><button class="iconbtn" data-act="menu">Menu</button></div>';
-    return '<div class="screenbar"><span class="name">Act ' + R.ROMAN[L.act] + ' · ' + E.ACTS[L.act].name + '</span>' +
+    return '<div class="screenbar"><span class="name">Act ' + R.ROMAN[L.act] + ' · ' + esc(R.actName(L)) + '</span>' +
       '<div class="stats"><div class="stat hp' + hpClass(L.health) + '">' + hpInner(L) + '</div><div class="stat gold">' + goldInner(L) + '</div></div>' +
       '<button class="iconbtn" data-act="rules">Rules</button><button class="iconbtn" data-act="menu">Menu</button></div>';
   }
@@ -2288,7 +2317,7 @@ html.art .coach { border-radius: 0; }
     switch (L.phase) {
       case 'actstart':
         laterActCard(L);
-        body = noteHTML + mapHTML(L) + overMap(L, tip, (L.act === 3 ? '<div class="panel baize"><h2>Act III: the County Fair</h2><p>The 4s to 8s join the deck: the whole 500 pack, 10 cards each and 3 in the kitty. Three of the cards you own are now dealt to you each hand. Pick a new card to own.</p>' +
+        body = noteHTML + mapHTML(L) + overMap(L, tip, (L.act === 3 ? '<div class="panel baize"><h2>Act III: ' + esc(R.actName(L, 3)) + '</h2><p>The 4s to 8s join the deck: the whole 500 pack, 10 cards each and 3 in the kitty. Three of the cards you own are now dealt to you each hand. Pick a new card to own.</p>' +
           '<div class="cardrow deal">' + L.offer.map(c => cardHTML(c, { data: 'take', big: true })).join('') + '</div>' + ownedRow(L) + '</div>' :
           // (2026-11-30, act1-end DRAFT-2 §4.12) CON RAIL says why the deck doubles: the black suits came aboard in boots
           L.act === 2 ? '<div class="panel baize"><h2>Act II: Con Rail</h2>' + (L.euchre ? '<p>Spades and clubs are in the deck now, and hands are 6 cards. With black trumps, the black Jacks are the bowers and the red ones are just Jacks. Two cards from your boots now come to you each hand. Pick a new card to hide.</p>'
@@ -2339,7 +2368,7 @@ html.art .coach { border-radius: 0; }
       }
       case 'event': {
         const ev = R.EVENTS[L.event], ES = EVSCENE[L.act] || EVSCENE[1];
-        body = stopScene(ES[0], EV_HOST[L.event] || ES[1]) + '<div class="panel"><h2>Gossip: ' + esc(ev.name) + '</h2><p>' + esc(R.eventText(L, L.event)) + '</p>' +
+        body = stopScene(ES[0], EV_HOST[L.event] || ES[1]) + '<div class="panel"><h2>Gossip: ' + esc(R.eventName(L, L.event)) + '</h2><p>' + esc(R.eventText(L, L.event)) + '</p>' +
           ev.options.map((o, i) => '<button class="choice" data-option="' + i + '"' + ((o.fx.release && L.owned.length < 2) || (o.fx.gold < 0 && L.gold < -o.fx.gold) || (o.fx.health < 0 && L.health + o.fx.health <= 0) || (o.fx.shunt && !R.shuntable(L).length) || (o.fx.elixir && (L.elixirs || []).length >= R.ELIXIR.slots) || (o.fx.swap && !L.owned.some(c => c !== 'JK')) ? ' disabled' : '') + '><b>' + esc(o.text) + '</b></button>').join('') + '</div>' +
           '<div class="panel"><h3 style="margin-top:0">Your cards and buffs</h3>' + mineHTML() + '</div>';
         break;
@@ -2372,8 +2401,8 @@ html.art .coach { border-radius: 0; }
       }
       case 'shunt': {
         const pk = L.shunt && L.shunt.pick ? R.node(L, L.shunt.pick) : null;
-        body = noteHTML + '<div class="panel"><h2>The switchman\u2019s lever</h2><p>' + (pk ? 'Now tap the carriage to swap it with, on the same stretch of line. Tap the first one again to choose another.' :
-          'Tap a carriage on a stretch of line ahead. What happens there (the gang and its poster) moves with it; the rails stay where they are.') + '</p>' +
+        body = noteHTML + '<div class="panel"><h2>The Ferris wheel man\u2019s lever</h2><p>' + (pk ? 'Now tap the stop to swap it with, on the same stretch of the midway. Tap the first one again to choose another.' :
+          'Tap a stop on a stretch of the midway ahead. What happens there (the gang and its poster) moves with it; the paths stay where they are.') + '</p>' +
           (window.BtpTrain && L.act === 2 ? trainBox(L, [], L.route || [], walkedOf(L), R.floorOf(L)) : plainBox(L, [], L.route || [], walkedOf(L), R.floorOf(L))) +
           '<div class="btns"><button class="btn alt" data-act="noshunt">Leave the lever alone</button></div></div>';
         break;
@@ -3204,7 +3233,7 @@ html.art .coach { border-radius: 0; }
     const wanted = shown.map(id => R.node(L, id)).filter(n => n.foe && n.kind !== 'mystery'), others = kinds.filter(k => !wanted.some(n => n.kind === k));
     const tag = L.daily ? '<span class="runtag">Daily \u00b7 ' + esc((R.WANTED.find(w => w.id === L.daily.twist) || {}).name || '') + (L.daily.practice ? ' (practice)' : '') + '</span>'
       : L.wantedLevel ? '<span class="runtag">Wanted level ' + L.wantedLevel + '</span>' : '';
-    return '<div class="panel"><h2>Act ' + R.ROMAN[L.act] + ': ' + esc(E.ACTS[L.act].name) + tag + '</h2>' + wantedHTML(L) +
+    return '<div class="panel"><h2>Act ' + R.ROMAN[L.act] + ': ' + esc(R.actName(L)) + tag + '</h2>' + wantedHTML(L) +
       '<div class="legend">' + ['dance', 'elite', 'event', 'store', 'camp', 'raffle'].concat(R.BANK.acts.includes(L.act) ? ['bank'] : [], R.WATER.acts.includes(L.act) ? ['water'] : [], R.CONTEST.acts.includes(L.act) ? ['contest'] : [], L.map && L.map.floors.flat().some(n => n.kind === 'mystery') ? ['mystery'] : []).map(k => '<span><i class="lg k-' + k + '">' + icon(k) + '</i>' + esc(R.kindName(L.act, k)) + '</span>').join('') +
       '<span><i class="pips"><i></i></i>A trick up their sleeve</span></div>' +
       (town ? (window.BtpEuchreka && window.EUCHRE_SPRITES && L.map.floors.length === window.BtpEuchreka.GEO.FLOORS ? ekBox : townBox)(L, can, route, walked, fNow) : fair ? fairBox(L, can, route, walked, fNow) : side ? sideBox(L, can, route, walked, fNow) : train ? trainBox(L, can, route, walked, fNow) : plainBox(L, can, route, walked, fNow)) +
@@ -3219,7 +3248,7 @@ html.art .coach { border-radius: 0; }
     const S = R.runSummary(L), paths = (L.pastPaths || []).concat([L.path]);
     const acts = paths.map((p, i) => {
       const a = i + 1, hd = S.hoedowns.find(x => x.act === a);
-      return '<div class="actline"><b>Act ' + R.ROMAN[a] + ' · ' + esc(E.ACTS[a].name) + '</b><span>' + (p.length ? p.map(k => R.kindName(a, k)).join(' → ') : 'not reached') + '</span>' +
+      return '<div class="actline"><b>Act ' + R.ROMAN[a] + ' · ' + esc(R.actName(L, a)) + '</b><span>' + (p.length ? p.map(k => R.kindName(a, k)).join(' → ') : 'not reached') + '</span>' +
         (hd ? '<span class="' + (hd.won ? 'good' : 'badc') + '">' + esc(R.BOSS[hd.boss].name) + (hd.won ? ': beaten' : ': lost') + '</span>' : '') + '</div>';
     }).join('');
     const fb = (L.chase && L.chase.boss) || L.boss || (L.map && L.map.boss), gw = L.chase && L.chase.result;
@@ -3711,7 +3740,16 @@ html.art .coach { border-radius: 0; }
     broke: ['Lookin\u2019s free.', 'Come back when you\u2019ve robbed somebody.', 'Window-shopping\u2019s free. The window\u2019s extra.'],
     posting: 'A deputy\u2019s badge. Sold six today. All to convicts.', bought: ['Pin it inside your coat. Tin\u2019s not popular on this train.']
   };
-  const keeperOf = L => R.conRail(L) && L.act === 2 ? CON_KEEPER : KEEPER;
+  /* (2026-12-11, act3 DRAFT-2 [3.3]) CON RAIL's Fair: merchants' row's own keeper, not Act I's (no stagecoach, no
+     "partner"), and the Posse Warrant is an armband over the stripes, not a badge that makes a fugitive the law. */
+  const FAIR_KEEPER = {
+    hello: ['VOTE HARDCASTLE hats, half price. Nobody\u2019s wearing hats today.', 'Ah, a customer! Or a Twin. Either way, browse.', 'No credit, no haggling. Mostly.',
+            'Everything\u2019s for sale except the cat.', 'If you can\u2019t find it, I\u2019ve got it. If you can, it costs more.'],
+    thanks: KEEPER.thanks.filter(x => !/partner/.test(x)),
+    broke: ['Come back when somebody\u2019s paid you.', 'Lookin\u2019s free.', 'Window-shopping\u2019s free. The window\u2019s extra.'],
+    posting: 'Posse armband. Nobody hunts the posse.', bought: ['Wear it over the stripes. Look busy.']
+  };
+  const keeperOf = L => R.conRail(L) && L.act === 2 ? CON_KEEPER : R.conRail(L) && L.act === 3 ? FAIR_KEEPER : KEEPER;
   /* ---------------- one-screen stops: the General Store and the hotel (2026-11-01) ---------------- */
   /* The goods as things on the counter: a card in a stand, an enhancement's tin, a buff's sheriff's star, the
      tonic, the Doc's bag, the marked deck, the posting, the crate out back, a lasso for turning a card loose. */
@@ -3846,12 +3884,13 @@ html.art .coach { border-radius: 0; }
   }
   const CONTEST_SAY = { pie: 'Step right up! Slices count, crumbs don\u2019t.', turkey: 'Aces only, partner. And keep that Joker pointed downrange.',
     bell: 'Swing big, ring big! Ring it right to the top for a blue.', race: 'They\u2019re lining up! Win \u2019em in a row to stay out in front.' };
+  const contestSay = L => R.conRail(L) && L.act === 3 && L.contest.id === 'turkey' ? 'Aces only. Joker pointed downrange. And not at the stripes.' : CONTEST_SAY[L.contest.id];
   function contestHTML(L) {
     const C = R.CONTEST.list[L.contest.id], fee = R.CONTEST.fee, tip = R.coach(L), broke = L.gold < fee;
     const slip = tip ? '<div class="coachline"><span class="face svg">' + partnerFace(L.partner) + '</span><p>' + esc(tip.text) + '</p></div><div class="btns"><button class="btn alt" data-tip="' + tip.id + '">Got it</button></div>'
       : '<h3>' + esc(C.place) + ' \u00b7 ' + fee + 'g to enter</h3><p>' + esc(C.what) + ' ' + (R.CONTEST.quick ? 'Two quick hands (3 cards, hearts and diamonds)' : 'One hand') + ' with ' + PN() + ' against two fellow contestants. No health at stake: just the entry.</p>' + ribbonsHTML(L.contest.id) +
         '<div class="btns"><button class="btn" data-contest="enter"' + (broke ? ' disabled' : '') + '>' + (broke ? 'The entry is ' + fee + 'g' : 'Enter (' + fee + 'g)') + '</button><button class="btn alt" data-contest="leave">Walk on by</button></div>';
-    return contestScene(L, C, CONTEST_SAY[L.contest.id]) + '<div class="oslip">' + slip + '</div>';
+    return contestScene(L, C, contestSay(L)) + '<div class="oslip">' + slip + '</div>';
   }
   /* ---------------- the Getaway (2026-11-02) ---------------- */
   /* The Marshal's gatehouse (2026-11-08, STORY-PLAN.md [1.2]-[1.3]): a story's Act I starts outside Euchre-ka!'s
@@ -4034,6 +4073,7 @@ html.art .coach { border-radius: 0; }
       world: { box: () => document.querySelector('.mapbox.ek'), k: ekScale, W: T.GEO.W, H: T.GEO.H },
       cut, from: at && at.shot, still: reduceMotion(), read: sceneRead,
       onInput: (k, v) => { if (k === 'name' && P.L === L) setName(L, v); },
+      onMusic: sceneMusic,
       onShot: (id, shot) => {
         try { localStorage.setItem(SCENE_AT, JSON.stringify({ key, cut, shot: id })); } catch (e) { /* private window */ }
         if (shot.choice) gateWatched();
@@ -4057,6 +4097,9 @@ html.art .coach { border-radius: 0; }
   function closeScene() {
     if (SC.player) SC.player.destroy();
     SC.player = P.scene = null; SC.key = '';
+    // the scene's bed holds until the next render picks the screen's own (the map, after the cut inside the wall)
+    SCORE.scene = null;
+    if (MUSIC) DPMusic.duck(1, 0.5);
     try { localStorage.removeItem(SCENE_AT); } catch (e) { /* none */ }
     const host = $('scene');
     if (host) { host.hidden = true; host.innerHTML = ''; }
@@ -4174,9 +4217,9 @@ html.art .coach { border-radius: 0; }
     if (!P.shopSel || P.shopSel.key !== key) P.shopSel = { key, i: null, card: null };
     const S = P.shopSel, goods = goodsOf(L), g = S.i == null ? null : goods.find(x => String(x.i) === String(S.i));
     const sold = (L.stock || []).filter(it => it.sold).length, cheapest = Math.min.apply(null, goods.filter(x => !x.sold).map(x => x.price).concat([Infinity]));
-    const K = keeperOf(L), con = K === CON_KEEPER;
-    const said = P.bought && P.bought.key === key && P.bought.sold === sold && (con && P.bought.type === 'posting' ? CON_KEEPER.bought : BOUGHT[P.bought.type]);
-    const say = g ? (g.price > L.gold ? K.broke[0] + ' ' : '') + (con && g.type === 'posting' ? CON_KEEPER.posting : SAYS[g.type](g))
+    const K = keeperOf(L), con = !!K.posting;
+    const said = P.bought && P.bought.key === key && P.bought.sold === sold && (con && P.bought.type === 'posting' ? K.bought : BOUGHT[P.bought.type]);
+    const say = g ? (g.price > L.gold ? K.broke[0] + ' ' : '') + (con && g.type === 'posting' ? K.posting : SAYS[g.type](g))
       : said ? said[sold % said.length]
       : (k => k[((L.path || []).length + sold) % k.length])(sold ? K.thanks : L.gold < cheapest ? K.broke : K.hello);
     const ruled = g && typeof g.i === 'number' && !g.needs && L.stock[g.i] && !R.buyable(L, L.stock[g.i]) && L.gold >= g.price && !g.sold;
@@ -5270,7 +5313,7 @@ html.art .coach { border-radius: 0; }
       case 'rules': openSheet('rules'); break;
       case 'menu': openSheet('menu'); break;
       case 'install': { const ev = P.installEvt; if (ev) { P.installEvt = null; try { ev.prompt(); ev.userChoice.then(() => { if (P.sheet === 'menu') openSheet('menu'); }).catch(() => {}); } catch (e) {} } break; }
-      case 'pref': setPref(d.k, d.v); openSheet('menu'); break;
+      case 'pref': setPref(d.k, d.v); if (d.k === 'music') musicPref(); openSheet('menu'); break;
       case 'takeback': takeBack(); break;
       case 'satchel': P.mixA = null; openSatchel(); break;
       case 'mixcancel': P.mixA = P.mixB = null; openSatchel(); break;
@@ -5497,9 +5540,86 @@ html.art .coach { border-radius: 0; }
   }
   if (MUSIC) {
     // iOS unlocks audio on touchend/click, not on touchstart/pointerdown, so listen to all of them (wake is idempotent)
-    const wake = () => { tapped = true; if (musicWanted) { titleMusic(true); DPMusic.resume(); } };
+    const wake = () => { tapped = true; if (musicWanted) { titleMusic(true); DPMusic.resume(); } else if (P.L && $('title').hidden) { DPMusic.resume(); score(); } };
     for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, wake, true);
     document.addEventListener('visibilitychange', () => DPMusic.pause(document.hidden));
+  }
+  /* The score in a story (2026-12-08, the user's "Yes, fix it here" after the Act I music was assessed;
+     docs/music/CUE-SHEET.md "Wired in"). One director: score() works out from what is on screen which bed should be
+     playing, and changes it only when that changes (a crossfade); the map picks up where it left off, because a visit
+     lasts seconds; stings play over the bed. Act I only: Acts II and III stay silent until theirs are written. Never
+     in Standard 500, ?fast or a ?demo; Menu > Music Off silences it. The gate scene says what it wants itself, beat by
+     beat (scenes/gate.js `music` steps): the camp's band, the bed, a sting, and the drop ("when Pettibone is right,
+     the music drops out": docs/film-crew/SCENE-BIBLE.md rule 10). */
+  const SCORE = { scene: null, once: '', stung: {}, run: '' };
+  const SHOP_PHASES = ['shop', 'camp', 'gunsmith', 'polish', 'heat', 'forge', 'remove', 'cleanse', 'release'];
+  const scoredRun = L => !!L && L.act === 1 && L.mode !== 'standard';
+  const musicOn = () => MUSIC && tapped && P.prefs.music !== 'off';
+  // what should be playing: a cue id, '' for nothing, null to leave it alone (the title is titleMusic's)
+  function scoreWanted() {
+    const L = P.L;
+    if (!$('title').hidden) return null;
+    if (P.picking || document.body.classList.contains('opening')) return '';
+    if (!$('grave').hidden) return scoredRun(L) ? 'sting-lose' : '';
+    if (!scoredRun(L)) return '';
+    const card = $('actcard');
+    if (card.classList.contains('jail')) return 'act1-jail';
+    if (!$('paid').hidden) return PAID.iou ? 'act1-jail' : '';
+    if (card.classList.contains('on')) return '';
+    if (SC.player) return SCORE.scene || 'act1-camp';
+    const c = L.chase;
+    switch (L.phase) {
+      case 'gate': return 'act1-gate';
+      case 'map': case 'actstart': case 'reward': case 'target': return 'act1-map';
+      case 'event': return 'act1-event';
+      case 'chase': return c && c.escape && c.stage === 'end' ? 'act1-jail' : 'act1-escape';
+      case 'hand': case 'summary':
+        if (document.body.classList.contains('standing')) return 'act1-standoff';
+        return L.kind === 'chase' ? 'act1-escape' : L.kind === 'boss' ? 'act1-boss' : 'act1-fight';
+      case 'over':
+        if (L.kind === 'boss') return L.escaped ? 'act1-jail' : 'act1-boss';
+        if (L.kind === 'chase') return 'act1-escape';
+        return '';
+      default: return SHOP_PHASES.includes(L.phase) ? 'act1-shop' : null;
+    }
+  }
+  // a sting, once for its key (a re-render must not play it again)
+  function scoreSting(id, key) {
+    if (!musicOn() || (key && SCORE.stung[id] === key)) return;
+    if (key) SCORE.stung[id] = key;
+    DPMusic.sting(id, { mode: '16bit' });
+  }
+  const ONE_SHOT = { 'sting-lose': L => 'lose:' + (L ? L.rs + ':' + L.level + ':' + L.handNo : '') };
+  function score() {
+    if (!musicOn()) return;
+    const L = P.L;
+    if (L && L.rs && SCORE.run !== L.rs) { SCORE.run = L.rs; DPMusic.forget(); SCORE.stung = {}; }   // a new story: the map from its top
+    // the moments that get a sting, read off the same state
+    if (L && scoredRun(L)) {
+      if (L.phase === 'over' && L.result && L.result.won && (L.kind === 'dance' || L.kind === 'elite')) scoreSting('sting-win', L.rs + ':' + L.level);
+      if (L.phase === 'reward' && L.reward && L.reward.raffle) scoreSting('sting-strike', L.rs + ':' + L.level);
+    }
+    const id = scoreWanted();
+    if (id == null) return;
+    if (!id) { if (DPMusic.playing) DPMusic.stop(1.5); return; }
+    if (ONE_SHOT[id]) { const k = ONE_SHOT[id](L); if (SCORE.once === k) return; SCORE.once = k; DPMusic.play(id, { mode: '16bit', fade: 0.6 }); return; }
+    if (DPMusic.playing === id) return;
+    DPMusic.play(id, { mode: '16bit', fade: id === 'act1-standoff' ? 0.8 : 1.2, resume: id === 'act1-map' || id === 'act1-shop' || id === 'act1-event' });
+  }
+  // the gate scene's own cues: a bed (it holds until the scene says otherwise), the drop and back, a sting
+  function sceneMusic(s, skipping) {
+    if (!MUSIC) return;
+    if (s.music === 'drop') { if (!skipping && musicOn()) DPMusic.duck(0.0001, 0.12); return; }
+    if (s.music === 'back') { DPMusic.duck(1, s.ms ? s.ms / 1000 : 1.2); return; }
+    if (s.music === 'sting') { if (!skipping) scoreSting(s.id, null); return; }
+    SCORE.scene = s.music;
+    if (!skipping) DPMusic.duck(1, 0.3);
+    score();
+  }
+  function musicPref() {
+    if (!MUSIC) return;
+    if (P.prefs.music === 'off') { DPMusic.stopAll(0.6); return; }
+    if (!$('title').hidden) titleMusic(true); else score();
   }
   /* The main menu (the user's, 2026-10-30): Start, then New Story, Continue Current Story, Daily Challenge or
      Standard 500, over the moving train. */
@@ -6101,22 +6221,26 @@ html.art .coach { border-radius: 0; }
     b.className = '';
     const chosen = L.phase !== 'partner';       // a new story: nobody rides with you yet, so nobody speaks
     const con = L.act === 2 && !!L.euchre && L.mode !== 'standard', BB = R.BOSS[L.map.boss];
+    // (2026-12-11, act3 DRAFT-2 §4.3) CON RAIL's Act III: the Twins are wanted by your hat brim, and you're wanted as them.
+    // The lawmen read the poster, paced as Pettibone's Act II lines are: right by accident, since a Twin wears the hat
+    const fugi = L.act === 3 && R.conRail(L);
     const why = L.act === 2 && BB.revenge ? (con && BB.con ? BB.con : BB.revenge) : '';
     // (2026-12-08, act2 DRAFT-2 §4.5) CON RAIL: Pettibone, at the caboose door, sets the act's want once: the Twins and
     // the bunny, both up front. He says your name (nobody else is in earshot), and "She's six." only in a first story
-    const pet = con ? petPoster(L) : [];
-    b.innerHTML = '<p class="why">' + esc(con ? conHead(L) : J[0]) + '</p><div class="scroll"><div class="wposter" role="img" aria-label="' + esc('Wanted: ' + R.BOSS[L.map.boss].name + ', reward 100 gold') + '">' +
-      wantedFace(L.map.boss, L.map.loot, L) + '</div><i class="rod" aria-hidden="true"></i></div>' + (why ? '<p class="why long">' + esc(why) + '</p>' : '') +
+    const pet = con ? petPoster(L).map(t => ({ w: 'pet', t, act: 'at the caboose door' })) : fugi ? JOB3_LAW.map(([w, t]) => ({ w, t })) : [];
+    const said = fugi ? (conNo(L) <= 1 ? jobSay3(L) : '') : L.act === 1 && L.euchre && JOB1_SAY[L.partner] ? JOB1_SAY[L.partner] : R.voice(L, J[1]);
+    b.innerHTML = '<p class="why">' + esc(con ? conHead(L) : fugi ? JOB3_HEAD : J[0]) + '</p><div class="scroll"><div class="wposter" role="img" aria-label="' + esc(fugi ? 'Wanted: the Twins, pictured by a hat brim, reward 1,000 gold' : 'Wanted: ' + R.BOSS[L.map.boss].name + ', reward 100 gold') + '">' +
+      (fugi ? hatPoster() : wantedFace(L.map.boss, L.map.loot, L)) + '</div><i class="rod" aria-hidden="true"></i></div>' + (why ? '<p class="why long">' + esc(why) + '</p>' : '') +
       (pet.length ? '<div class="petsays" aria-live="polite"></div>' : '') +
       // Act II: your partner said all this on the departure platform a moment ago, so the Sheriff speaks alone
-      (chosen && !(L.act === 2 && why) ? '<div class="nanline"><b>' + esc(R.PARTNERS[L.partner].name) + ':</b> ' + esc(L.act === 1 && L.euchre && JOB1_SAY[L.partner] ? JOB1_SAY[L.partner] : R.voice(L, J[1])) + '</div>' : '') +
+      (chosen && said && !(L.act === 2 && why) ? '<div class="nanline"><b>' + esc(R.PARTNERS[L.partner].name) + ':</b> ' + esc(said) + '</div>' : '') +
       '<button class="btn" data-act="takejob"' + (pet.length ? ' hidden' : '') + '>' + (chosen ? 'Let\u2019s ride' : 'Take the job') + '</button>';
     b.onclick = null;
     if (pet.length) {
       const go = b.querySelector('[data-act="takejob"]');
       // (after the poster has unrolled: the balloons fade in at 1.8 s)
       let pace = null;
-      const begin = () => { if (!pace && b.isConnected && !b.hidden) pace = pacedLines(b.querySelector('.petsays'), pet.map(t => ({ html: sceneSay(L, 'pet', t, 'at the caboose door'), n: t.length })), () => { go.hidden = false; }); };
+      const begin = () => { if (!pace && b.isConnected && !b.hidden) pace = pacedLines(b.querySelector('.petsays'), pet.map(x => ({ html: sceneSay(L, x.w, x.t, x.act), n: x.t.length })), () => { go.hidden = false; }); };
       setTimeout(begin, reduceMotion() ? 0 : 1800);
       b.onclick = ev => { if (ev.target.closest('button')) return; if (!pace) begin(); else pace.next(); };
     }
@@ -6126,6 +6250,17 @@ html.art .coach { border-radius: 0; }
     const nm = meName(L), box = hasBox(L);
     return [(nm ? nm + '. ' : '') + 'Twins went up front.' + (box ? ' So did the bunny.' : '')].concat(box && conNo(L) <= 1 ? ['It was in your custody. She\u2019s six.'] : []);
   }
+  /* (2026-12-11, act3 DRAFT-2 \u00a74.3) CON RAIL's Act III poster: the want and the clock in the header (where Skip lands),
+     THE TWINS pictured by your hat brim (a crop of Act I's jail photograph; "(a hat brim)" with the art off), the two
+     lawmen paced, and your partner once, in a first story. Nan's line answers what you said to the Sheriff in Act I. */
+  const JOB3_HEAD = 'Your coat\u2019s up the midway, IOU and all. Polls close at sundown.';
+  const JOB3_LAW = [['pet', 'It\u2019s a hat, sir.'], ['sher', 'Then arrest every hat.']];
+  const JOB3_SAY = { horse: 'Your hat\u2019s wanted, partner. I\u2019m not even mentioned.', nan: 'Your hat\u2019s in print again, dear. Never your face.',
+    showboat: 'Folks, a hat got top billing. A hat!', sharp: 'A thousand for a hat. Hats go for four.', quiet: '(The Quiet One folds it up, and keeps it with the other.)' };
+  const jobSay3 = L => L.partner === 'nan' && L.saidFair === 'jail:paper' ? 'Well, dear. You wanted your name in the paper.' : JOB3_SAY[L.partner] || JOB3_SAY.horse;
+  const hatPoster = () => '<i class="nail"></i><span class="w">WANTED</span><span class="n">THE TWINS</span>' +
+    '<span class="brim"><span class="bin" style="background-image:url(' + artURL('table/wall_jail.webp') + ')"><img src="' + artURL('table/fig_you.webp') + '" alt=""></span><em>(a hat brim)</em></span>' +
+    '<span class="rw">REWARD 1,000 GOLD</span>';
   /* The partner you just chose has their say, about the ride ahead and what they bring (once, on the map). */
   function partnerSays(L) {
     const p = R.ROSTER.find(x => x.id === L.partner), b = $('bounty');
@@ -6184,6 +6319,7 @@ html.art .coach { border-radius: 0; }
     const dx = innerWidth / 2 - dw / 2, at = p => [dx + p[0] * dk, dtop + p[1] * dk];
     g.querySelectorAll('.ledger, .coin').forEach(x => x.remove());
     g.hidden = false;
+    score();
     const wait = ms => new Promise(res => setTimeout(res, ms));
     const anim = (el, frames, o) => el.animate(frames, Object.assign({ fill: 'forwards' }, o)).finished.catch(() => {});
     (async () => {
@@ -6218,6 +6354,7 @@ html.art .coach { border-radius: 0; }
         await anim(glove, [{ transform: place(up, T.tip) }, { transform: place([mid[0], mid[1] - 26], T.tip) }], { duration: 380, easing: 'cubic-bezier(.5,0,1,.6)' });
         await anim(glove, [{ transform: place([mid[0], mid[1] - 26], T.tip) }, { transform: place(mid, T.tip) }], { duration: 70, easing: 'ease-in' });
         poster.querySelector('.pstamp').classList.add('on');
+        if (PAID.iou) scoreSting('sting-iou', key);
         [deskEl, poster].forEach(f => { f.classList.remove('thud'); void f.offsetWidth; f.classList.add('thud'); });
         await wait(220);
         await anim(glove, [{ transform: place(mid, T.tip) }, { transform: place(up, T.tip) }], { duration: 380, easing: 'ease-in' });
@@ -6278,7 +6415,7 @@ html.art .coach { border-radius: 0; }
     g.querySelectorAll('.pbtns button').forEach(b => { b.disabled = true; });
     glove.style.display = 'none';
     g.querySelectorAll('.px path').forEach(p => { p.classList.add('go'); if (p.getAnimations) p.getAnimations().forEach(a => a.cancel()); p.style.strokeDashoffset = 0; });
-    if (st && !st.classList.contains('on')) { st.classList.add('on'); poster.classList.remove('thud'); void poster.offsetWidth; poster.classList.add('thud'); await wait(rm ? 300 : 900); }
+    if (st && !st.classList.contains('on')) { st.classList.add('on'); if (PAID.iou && P.L) scoreSting('sting-iou', P.L.rs + ':' + P.L.level); poster.classList.remove('thud'); void poster.offsetWidth; poster.classList.add('thud'); await wait(rm ? 300 : 900); }
     if (!rm && poster.animate) {
       // the first function in a transform is applied last, so the move into the coat is in the screen's own pixels
       const q = poster.getBoundingClientRect(), t = getComputedStyle(poster).transform, base = t && t !== 'none' ? t + ' ' : '';
@@ -6306,7 +6443,7 @@ html.art .coach { border-radius: 0; }
     if (FAST || L.act < 2 || P.actCardFor === key) return;
     P.actCardFor = key;
     if (L.act === 2 && L.map && L.map.side) { if (L.mode !== 'standard' && !L.saidFair && !L.euchre) playGazette(L); else playDepart(L); return; }
-    if (L.act === 3 && L.map) { if (R.conRail(L)) { playCrash(L); return; } playArrive(L); return; }
+    if (L.act === 3 && L.map) { if (R.conRail(L)) { if (!playCrash(L)) playWake(L); return; } playArrive(L); return; }
     $('actcard').className = '';
     const card = $('actcard'), S = window.TITLE_SCENE, art = document.documentElement.classList.contains('art');
     const A = { 2: ['ACT II', 'CON RAIL', 'Next stop: Bower City. No other stops.', 'All aboard, dear! Bower City and the other nine hundred gold, with the Twins locked in the prison car.'],
@@ -6538,6 +6675,7 @@ html.art .coach { border-radius: 0; }
     if (TALK.lines) { clearTimeout(TALK.timer); TALK.lines = null; s.onpointerup = null; s.classList.remove('talking', 'ready'); const p = profile(); if (TALK.first && !p.firstTable) { p.firstTable = true; try { localStorage.setItem(PROFILE, JSON.stringify(p)); } catch (e) { /* private window */ } } }
     if (reduceMotion()) { s.hidden = true; render(); playCeremony(L, step); return; }
     s.classList.add('bang');
+    if (scoredRun(L)) scoreSting('sting-draw', standKey(L));
     document.body.classList.remove('standing');
     setTimeout(() => { s.hidden = true; s.classList.remove('bang'); }, 340);
     render();
@@ -6636,14 +6774,21 @@ html.art .coach { border-radius: 0; }
   const SAY_WHO = { sher: 'Sheriff Hardcastle', pet: 'Deputy Pettibone', elder: 'The Twins', younger: 'The Twins', scoop: 'Scoop Malone', sharps: 'The Card Sharps', hustlers: 'The Hustlers' };
   /* One balloon of a story scene: a SAY_WHO key, 'partner' (yours, in their face), or 'dir' (what is seen: italics, no
      face; INMATE comes out as the stamp). `act` is an aside in brackets after the name. */
+  /* (2026-12-11, act3 DRAFT-2 §9) after the crash the Twins wear your hat and coat and you wear their stripes: in a CON
+     RAIL Act III the faces swap (fig_gJtwp is you, fig_you is a Twin), and a Twin's tag says which of yours he has on:
+     the smiling Elder your hat, the scowling Younger your coat */
+  const FUGI = { you: 'gJtwp', elder: 'you', younger: 'you' }, FUGI_WEARS = { elder: 'in your hat', younger: 'in your coat' };
   function sceneSay(L, w, t, act) {
     if (w === 'dir') return '<p class="sdir"><i>' + esc(t).replace('INMATE', '<span class="inmate">INMATE</span>') + '</i></p>';
-    const p = w === 'partner' && (R.PARTNERS[L.partner] || R.PARTNERS.horse);
-    const face = p ? '<span class="face svg">' + partnerFace(p.id) + '</span>' : SAY_FIG[w] ? figFace(SAY_FIG[w]) : '<span class="face svg">' + pwSvg('star') + '</span>';
+    const p = w === 'partner' && (R.PARTNERS[L.partner] || R.PARTNERS.horse), fugi = !!L && L.act === 3 && R.conRail(L);
+    const fig = fugi && FUGI[w] || SAY_FIG[w];
+    if (fugi && FUGI_WEARS[w]) act = act ? FUGI_WEARS[w] + ', ' + act : FUGI_WEARS[w];
+    const face = p ? '<span class="face svg">' + partnerFace(p.id) + '</span>' : fig ? figFace(fig) : '<span class="face svg">' + pwSvg('star') + '</span>';
     // (2026-12-08) you speak in your own figure's face, under your name once you've given it
     const who = p ? p.name : w === 'you' ? meName(L) || 'You' : SAY_WHO[w] || w;
     return '<div class="say">' + face + '<p><b>' + esc(who) + (act ? ' <i>(' + esc(act) + ')</i>' : '') + ':</b> ' + esc(t) + '</p></div>';
   }
+  P.sceneSay = sceneSay;          // (for the tests: a story balloon's face and tag)
   /* The end of Act I (2026-11-08, STORY-PLAN.md [1.8]-[1.9]; rewritten 2026-11-30 from the act1-end room's DRAFT-2
      \u00a74.5-4.6, on the user's "Yes, use their picks"): in the gatehouse jail the Sheriff poses with the Twins behind bars
      and you slide out of the picture on his "Out of shot"; Scoop Malone's flash goes off; the Gazette prints the photo
@@ -6696,6 +6841,7 @@ html.art .coach { border-radius: 0; }
     const at = (ms, f) => JAILK.timers.push(setTimeout(f, ms));
     const pr = JAIL.partner[L.partner], CAPTION_ADD = { horse: ', and a horse, who declined to comment', showboat: ', and a man who asked for a second photograph', quiet: ', and somebody nobody remembers standing there' };
     card.className = 'gazette jail on';
+    score();
     card.style.backgroundImage = '';
     card.innerHTML = '<div class="jlive">' + jailStage('') + '<div class="jtalk" aria-live="polite"></div><p class="jcap">' + esc(JAIL.scoop) + '</p><button class="pskip" type="button">Skip ›</button></div>' +
       '<div class="gpaper" hidden><div class="gmast">The Euchre-ka! Gazette</div><div class="gdate"><span>Extra!</span><span>One cent</span><span>Polling day soon</span></div>' +
@@ -6724,6 +6870,7 @@ html.art .coach { border-radius: 0; }
       flashed = true;
       JAILK.timers.forEach(clearTimeout); JAILK.timers = [];
       live.classList.add('flash');
+      scoreSting('sting-foomp', key);
       try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) { /* none */ }
       at(1400, toPaper);
     };
@@ -6983,7 +7130,8 @@ html.art .coach { border-radius: 0; }
      and pulls the emergency brake. In the dark, hands take your hat and your coat, and a voice says "Suits me." (it
      pays off the photo's "Nice hat." / "Suits you." / "For now."). The barker outside calls it the four o'clock
      wreck, early, and two pairs of boots run off into the midway. Later stories drop your partner and the barker.
-     Once a story (L.sawCrash); then the Act III poster, as after the arrival it stands in for. Never in ?fast. */
+     Once a story (L.sawCrash). (2026-12-11, act3 DRAFT-2 §4.1) "Their stripes", and the board loses its act header,
+     which moves to the end of the wake: the tap goes on to playWake, then the Act III poster. Never in ?fast. */
   const CRASH_PAL = { horse: 'I\u2019ve landed on another horse, partner. Wooden. We\u2019re not speaking.', nan: 'Not the bunny, dear!',
     showboat: 'And that, folks, is how you make an entrance!', sharp: 'Seven carriages. One engine. Rails: none.', quiet: '(holds their hat on with both hands.)' };
   function playCrash(L) {
@@ -6996,7 +7144,7 @@ html.art .coach { border-radius: 0; }
     card.onpointerdown = null;
     card.className = 'tunnel crash on';
     card.style.backgroundImage = '';
-    card.innerHTML = '<div class="tbox" aria-live="polite"></div><button class="tgo" type="button" aria-label="Into the Fair" hidden>\u25b8</button><button class="pskip" type="button">Skip \u203a</button>';
+    card.innerHTML = '<div class="tbox" aria-live="polite"></div><button class="tgo" type="button" aria-label="Go on" hidden>\u25b8</button><button class="pskip" type="button">Skip \u203a</button>';
     const say = (who, t, act) => ({ html: '<div class="say"><p><b>' + esc(who) + (act ? ' <i>(' + esc(act) + ')</i>' : '') + '</b>' + (/^\(/.test(t) ? esc(t) : '\u201c' + esc(t) + '\u201d') + '</p></div>', n: t.length });
     const dir = t => ({ html: '<p class="sdir"><i>' + esc(t) + '</i></p>', n: t.length });
     const sfx = (t, fx) => ({ html: '<b class="sfx">' + t + '</b>', n: 6, fx });
@@ -7007,9 +7155,52 @@ html.art .coach { border-radius: 0; }
       say('Sheriff Hardcastle', 'Pettibone! Is there a crowd?', 'back in the caboose'), say('Deputy Pettibone', 'Your rally, sir. We don\u2019t stop there.'),
       dir('(In the caboose, the Sheriff finds the emergency brake.)'), sfx('SCREEEECH!'), sfx('CRASH!', shake)]
       .concat(first && pal ? [say(p.name, pal)] : [],
-        [dir('(Hands in the dark: your hat, your coat. Stripes on you both.)'), say('A voice', 'Suits me.')],
+        [dir('(Hands in the dark: your hat, your coat. Their stripes on you both.)'), say('A voice', 'Suits me.')],
         first ? [say('The barker', 'That was the four o\u2019clock wreck, folks. It\u2019s early.', 'outside')] : [],
-        [{ html: '<div class="board"><small>ACT III</small><b>THE COUNTY FAIR</b><span>' + esc(boots) + '</span></div>', n: boots.length }]);
+        [{ html: '<div class="board boots"><span>' + esc(boots) + '</span></div>', n: boots.length }]);
+    const go = card.querySelector('.tgo'), sk = card.querySelector('.pskip');
+    const pace = pacedLines(card.querySelector('.tbox'), lines, () => { go.hidden = false; sk.hidden = true; });
+    card.onclick = ev => {
+      if (ev.target.closest('.pskip')) { pace.skip(); return; }
+      if (!pace.over) { pace.next(); return; }
+      card.onclick = null;
+      pace.stop();
+      if (!playWake(L)) endDepart();
+    };
+    return true;
+  }
+  /* [3.1] Waking in the wreck (2026-12-11, act3 DRAFT-2 \u00a74.2, STORY-PLAN [3.1]): the crash's card, lifted to afternoon
+     light. You both come round in stripes among the carousel horses; the Sheriff steps out of his caboose to applause
+     and names the Twins: you. Pettibone, who never looked at your face, vouches for your hand by name (the one man who
+     won't hear it), and so becomes a witness; your partner protests, and the Sheriff answers; the box goes back to
+     Pettibone; the want, once, from the man who wrote it (your coat had his IOU); Scoop's flash; and you're gone. The
+     act's own board ends it: THE FUGI-TWINS \u00b7 Wanted: you. Later stories play the bones (1, 3, 5, 6, 8, 9, 10, 11).
+     Once a story (L.sawWake; a reload mid-crash comes straight here); then the poster. Never in ?fast. */
+  const WAKE_PAL = { horse: ['One of us is a horse.', 'Identical horses, then.'], nan: ['Young man, I am seventy-one.', 'Identical grandmothers, then.'],
+    showboat: ['I\u2019m one of a kind!', 'Then you\u2019re two of a kind.'], sharp: ['Five-ten and five-six. They\u2019re both five-eight.', 'Then you average out.'],
+    quiet: ['(The Quiet One says nothing.)', 'Not denying it.'] };
+  function playWake(L) {
+    if (FAST || DEMO || !L || !R.conRail(L) || L.act !== 3 || L.sawWake) return false;
+    L.sawWake = true;
+    save();
+    const card = $('actcard'), first = conNo(L) <= 1, nm = meName(L), pal = WAKE_PAL[L.partner] || WAKE_PAL.horse;
+    DEPART.timers.forEach(clearTimeout);
+    cancelAnimationFrame(DEPART.raf);
+    card.onpointerdown = null;
+    card.className = 'tunnel wake on';
+    card.style.backgroundImage = '';
+    card.innerHTML = '<div class="tbox" aria-live="polite"></div><button class="tgo" type="button" aria-label="Into the Fair" hidden>\u25b8</button><button class="pskip" type="button">Skip \u203a</button>';
+    const line = (w, t, act) => ({ html: sceneSay(L, w, t, act), n: t.length });
+    const foomp = () => { if (reduceMotion()) return; card.classList.remove('foomp'); void card.offsetWidth; card.classList.add('foomp'); };
+    const lines = [line('dir', '(Afternoon. Carousel horses. You both come round in stripes.)')].concat(first ? [line('dir', '(Applause. Out of the caboose: the Sheriff, Pettibone, Scoop.)')] : [],
+      [line('sher', 'That\u2019s them. The Twins. I\u2019d know those faces anywhere.', 'to the crowd')],
+      first ? [line('pet', 'Never looked at that face, sir. You elbowed it out of the paper.')] : [],
+      [line('pet', 'That\u2019s ' + (nm || 'the bounty hunter') + ', sir. I stamped that hand myself.'), line('sher', 'Then you\u2019re a witness, Pettibone.')],
+      first ? [line('partner', pal[0]), line('sher', pal[1])] : [],
+      hasBox(L) ? [line('dir', '(The Twins left the bunny\u2019s box. Pettibone takes it back.)')] : [],
+      [line('pet', 'Your coat had my IOU in it. Nine hundred, and your pardon.'), line('sher', 'Get Mr\u2026 Twin! \u2026No, wait. Get one of me with the wreck first.'),
+        Object.assign(line('dir', '(Scoop\u2019s flash goes FOOMP! When the smoke clears, you\u2019re gone.)'), { fx: foomp }),
+        { html: '<div class="board"><small>ACT III</small><b>THE <span class="nw">FUGI-TWINS</span></b><span>Wanted: you</span></div>', n: 20 }]);
     const go = card.querySelector('.tgo'), sk = card.querySelector('.pskip');
     const pace = pacedLines(card.querySelector('.tbox'), lines, () => { go.hidden = false; sk.hidden = true; });
     card.onclick = ev => {
@@ -7408,6 +7599,7 @@ html.art .coach { border-radius: 0; }
       '<button class="btn" data-act="skipgrave">See how the ride went</button>';
     g.classList.remove('push', 'said');
     g.hidden = false;
+    score();
     GRAVE.timers.forEach(clearTimeout);
     GRAVE.timers = [setTimeout(() => g.classList.add('push'), 300), setTimeout(() => g.classList.add('said'), reduceMotion() ? 600 : 4200)];
   }

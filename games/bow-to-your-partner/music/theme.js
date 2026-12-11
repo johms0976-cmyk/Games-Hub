@@ -15,8 +15,12 @@ const THEME = {
 const PROG = {
   major: { A: 'I:16 | IV:8 I:8 | I:8 V:4 vi:4 | V:16 | IV:8 I:8 | ii:8 V:8 | I:8 V:8 | I:16',
            B: 'iii:16 | I:8 iii:8 | IV:16 | V:16 | V7:16 | vi:8 ii:8 | I:8 V:8 | I:16' },
-  minor: { A: 'i:16 | VII:8 i:8 | i:8 VI:8 | V:16 | VI:8 iv:8 | VII:16 | i:8 V:8 | i:16',
-           B: 'III:16 | VI:16 | iv:16 | VII:16 | i:16 | VI:8 V:8 | i:8 V:8 | i:16' },
+  minor: { A: 'i:16 | bVII:8 i:8 | i:8 bVI:8 | V:16 | bVI:8 iv:8 | bVII:16 | i:8 V:8 | i:16',
+           B: 'bIII:16 | bVI:16 | iv:16 | bVII:16 | i:16 | bVI:8 V:8 | i:8 V:8 | i:16' },
+  // As first written (2026-11-09): the numerals lacked their flats, so three chords sat a semitone high under
+  // the tune. Kept only so the user can compare the two (theme-spaghetti-old).
+  minorOld: { A: 'i:16 | VII:8 i:8 | i:8 VI:8 | V:16 | VI:8 iv:8 | VII:16 | i:8 V:8 | i:16',
+              B: 'III:16 | VI:16 | iv:16 | VII:16 | i:16 | VI:8 V:8 | i:8 V:8 | i:16' },
 };
 const bars = (s, a, b) => s.split('|').slice(a, b).join('|');
 
@@ -70,7 +74,8 @@ M.add({
   build(S) {
     const key = 'A5', mode = 'minor', w = tok => M.deg(tok, key, mode), tp = tok => M.deg(tok, 'A4', mode),
       lo = tok => M.deg(tok, 'A2', mode), mid = tok => M.deg(tok, 'A3', mode);
-    const ch = [...segs('i:32 i:16 V:16', 0), ...segs(PROG.minor.A, 64), ...segs(PROG.minor.B, 192)];
+    const PM = this.old ? PROG.minorOld : PROG.minor;
+    const ch = [...segs('i:32 i:16 V:16', 0), ...segs(PM.A, 64), ...segs(PM.B, 192)];
     // intro: anvil, the lone riff, the choir rising, a whip into the tune
     S.note('anvil', 0, 88, 1, 1);
     for (const t0 of [0, 32]) {
@@ -135,6 +140,9 @@ M.add({
     for (const t of [64, 192, 256]) S.note('crash', t, 60, 1, 0.9);
   },
 });
+
+M.add(Object.assign({}, M.cues['theme-spaghetti'], { id: 'theme-spaghetti-old', title: 'The Long Draw (as first heard)', old: true,
+  blurb: 'The version from the first sampler, before the backing-chord fix: three of its chords sit a semitone high under the tune. Here only for comparison.' }));
 
 // shared with the other cue files
 M.theme = { THEME, PROG, bars, pcs, above, voicing, rootAt, fifthOf, segs, at, strum };

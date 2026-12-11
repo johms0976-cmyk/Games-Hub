@@ -10,6 +10,8 @@
  *   timp  kick  snare  hat  crash  whip  anvil  block (woodblock, m = pitch)  castanet  shaker  bell
  *   steam (train whistle chord; o.chord, o.doppler)  chuff (exhaust beat, v = force)  clack (rail joint)  stomp
  *   whistle/fiddle with o.to = glide to that midi across the note (the eagle's cry)
+ *   lead (analogue synth lead)  arp (plucked synth, echoed)  tack (saloon piano)  tom (m = pitch)  clap
+ *   rattle (rattlesnake, over the note)  wind (a breath of noise over the note)
  *
  * Score helpers (all times in 16ths from the start of the cue):
  *   S.note(inst, t, midi, dur16, vel)
@@ -17,9 +19,11 @@
  *   S.drum(inst, t, bars, "X.x.x..x", midi)            one char per 16th: X accent, x normal, o ghost, . rest
  *   DPMusic.deg(tok, tonic, mode)  "5", "b3", "^7" (leading tone), "1'" octave up, "5," octave down
  *   DPMusic.chord(sym, tonic)      "i", "V7", "bVII", "iv", "IVsus4"...  ->  midi list (root position, tonic octave)
+ *                                  Numerals count from the MAJOR scale: a minor key's chords are bIII, bVI, bVII.
  *   DPMusic.prog("i:16 | VII:8 i:8")  ->  [{t, d, sym}]
  *
- * Use:  DPMusic.play(cue | id, {mode:'16bit'|'chip', loop:true})   DPMusic.stop(fade)
+ * Use:  DPMusic.play(cue | id, {mode:'16bit'|'chip', loop:true, fade, resume, at})   DPMusic.stop(fade)
+ *       DPMusic.sting(id, {duck})   DPMusic.duck(level, secs)   DPMusic.stopAll(fade)   DPMusic.forget(id)
  *       DPMusic.render(cue, {mode, seconds}) -> Promise<AudioBuffer>   DPMusic.wav(buffer) -> Blob
  *       DPMusic.check(cue, mode) -> Promise<{peakDb, rmsDb, silentRuns, ...}>
  */
@@ -111,12 +115,34 @@ function softClip(ctx, k) {
   for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); }
   ws.curve = c; return ws;
 }
+// what every rig on one AudioContext can share: the plucks' cache, the noise, the reverb's impulse, the pulse waves
+// (2026-12-08: each cue now gets a rig of its own, so a new bed can crossfade over the old one and a sting can play
+// over a bed; building these once per context keeps a new rig cheap)
+const SHARED = typeof WeakMap === 'function' ? new WeakMap() : null;
+function shared(ctx) {
+  let sh = SHARED && SHARED.get(ctx);
+  if (sh) return sh;
+  const nr = rng(3), noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), nd = noise.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = nr() * 2 - 1;
+  const pulse = {};
+  for (const duty of [0.125, 0.25, 0.5]) {
+    const N = 48, re = new Float32Array(N), im = new Float32Array(N);
+    for (let n = 1; n < N; n++) re[n] = 2 / (n * Math.PI) * Math.sin(n * Math.PI * duty);
+    pulse[duty] = ctx.createPeriodicWave(re, im);
+  }
+  sh = { cache: {}, noise, pulse, verb: impulse(ctx, 2.2, 3.2, 7) };
+  if (SHARED) SHARED.set(ctx, sh);
+  return sh;
+}
 function buildRig(ctx, mode) {
-  const R = { ctx, mode, sources: new Set(), cache: {} };
+  const sh = shared(ctx), R = { ctx, mode, sources: new Set(), cache: sh.cache };
   R.master = ctx.createGain(); R.master.gain.value = 0.9;
+  // two duckers after the cue's own level: one a scene holds (DPMusic.duck: "when Pettibone is right, the music
+  // drops out"), one a sting holds while it plays over the bed
+  R.duck = ctx.createGain(); R.sduck = ctx.createGain();
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.2;
-  R.master.connect(comp);
+  R.master.connect(R.duck); R.duck.connect(R.sduck); R.sduck.connect(comp);
   // a safety limiter: nothing a composer writes may clip
   const lim = ctx.createDynamicsCompressor();
   lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12;
@@ -126,11 +152,11 @@ function buildRig(ctx, mode) {
   if (mode === '16bit') {
     // the SNES's 32 kHz DAC and Gaussian interpolation took the top off everything
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 11000; lp.Q.value = 0.5;
-    trim.connect(lp); lp.connect(ctx.destination);
-  } else trim.connect(ctx.destination);
+    trim.connect(lp); lp.connect(ctx.destination); R.out = lp;
+  } else { trim.connect(ctx.destination); R.out = trim; }
   R.bus = ctx.createGain(); R.bus.connect(R.master);
   // reverb send (spring-ish: bright, 2.2 s)
-  R.verb = ctx.createConvolver(); R.verb.buffer = impulse(ctx, 2.2, 3.2, 7);
+  R.verb = ctx.createConvolver(); R.verb.buffer = sh.verb;
   R.send = ctx.createGain(); R.send.gain.value = mode === '16bit' ? 0.55 : 0.12;
   const vhp = ctx.createBiquadFilter(); vhp.type = 'highpass'; vhp.frequency.value = 250;
   R.send.connect(vhp); vhp.connect(R.verb); R.verb.connect(R.master);
@@ -147,21 +173,12 @@ function buildRig(ctx, mode) {
   hp.type = 'highpass'; hp.frequency.value = 110;
   trem.gain.value = 0.75;
   const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 5.6; lg.gain.value = 0.25;
-  lfo.connect(lg); lg.connect(trem.gain); lfo.start(0);
+  lfo.connect(lg); lg.connect(trem.gain); lfo.start(0); R.lfo = lfo;
   R.twang.connect(drive); drive.connect(pk); pk.connect(hp); hp.connect(trem);
   trem.connect(R.bus);
   const tw = ctx.createGain(); tw.gain.value = mode === '16bit' ? 0.6 : 0.15; trem.connect(tw); tw.connect(R.send);
-  // shared noise
-  const nr = rng(3), nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), nd = nb.getChannelData(0);
-  for (let i = 0; i < nd.length; i++) nd[i] = nr() * 2 - 1;
-  R.noise = nb;
-  // chip pulse waves
-  R.pulse = {};
-  for (const duty of [0.125, 0.25, 0.5]) {
-    const N = 48, re = new Float32Array(N), im = new Float32Array(N);
-    for (let n = 1; n < N; n++) re[n] = 2 / (n * Math.PI) * Math.sin(n * Math.PI * duty);
-    R.pulse[duty] = ctx.createPeriodicWave(re, im);
-  }
+  // shared noise and chip pulse waves
+  R.noise = sh.noise; R.pulse = sh.pulse;
   return R;
 }
 
@@ -214,8 +231,9 @@ function ks(R, m, bright, decay, secs) {
 }
 function pluck(R, m, t, d, v, o) {
   const k = ks(R, m, o.bright, o.decay, o.secs || 2.5), s = R.ctx.createBufferSource(), g = R.ctx.createGain();
-  s.buffer = k.buf; s.playbackRate.setValueAtTime(k.rate * (o.bend || 1), t);
-  if (o.bend) s.playbackRate.linearRampToValueAtTime(k.rate, t + 0.06);
+  const tune = o.tune || 1;
+  s.buffer = k.buf; s.playbackRate.setValueAtTime(k.rate * tune * (o.bend || 1), t);
+  if (o.bend) s.playbackRate.linearRampToValueAtTime(k.rate * tune, t + 0.06);
   const ring = o.ring == null ? 0.12 : o.ring, end = t + Math.min(d + ring, o.secs || 2.5);
   g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, Math.max(t, end - ring)); g.gain.linearRampToValueAtTime(0.0001, end);
   s.connect(g); track(R, s, t, end + 0.02); return g;
@@ -274,7 +292,7 @@ const INST = {
     const mix = R.ctx.createGain(); mix.gain.value = 0.5; a.connect(mix); b.connect(mix);
     mix.connect(bp); mix.connect(lp); bp.connect(g); lp.connect(g);
     env(g, t, 0.03, 0.2 * v, d, 0.07, 0.85);
-    out(R, g, 0.15, 0.3, 0.25);
+    out(R, g, o && o.pan != null ? o.pan : 0.15, 0.3, 0.25);
   },
   fiddle(R, m, t, d, v) {
     const f = hz(m), end = t + d + 0.1, g = R.ctx.createGain(), pk = filt(R, 'peaking', 2600, 1.2), lp = filt(R, 'lowpass', 5000);
@@ -292,7 +310,7 @@ const INST = {
     vibrato(R, a, t, f, 5.6, 25, 0.2, end);
     lp.frequency.setValueAtTime(700, t); lp.frequency.exponentialRampToValueAtTime(Math.min(9000, 2200 + f * 3), t + 0.05);
     lp.frequency.setTargetAtTime(1600 + f * 1.5, t + 0.06, 0.15);
-    a.connect(lp); lp.connect(g); env(g, t, 0.025, 0.13 * v, d, 0.08);
+    a.connect(lp); lp.connect(g); env(g, t, 0.025, 0.18 * v, d, 0.08);
     out(R, g, 0.1, 0.55, 0.4);
   },
   horns(R, m, t, d, v) {
@@ -464,16 +482,70 @@ INST.fiddle = function (R, m, t, d, v, o) {
   a.frequency.setValueAtTime(f, t + 0.05); a.frequency.exponentialRampToValueAtTime(hz(o.to), t + d);
   a.connect(lp); lp.connect(g); env(g, t, 0.04, 0.12 * v, d, 0.1); out(R, g, -0.2, 0.4, 0.3);
 };
-const LEAD = { whistle: [0.25, 18, 0.97], harmonica: [0.125, 22, 0.95], trumpet: [0.5, 20, 0.97], fiddle: [0.25, 15], calliope: [0.5, 10], horns: [0.5, 8], jawharp: [0.125, 0] };
+/* ---------- the analogue rack and the drum machine (Act I: a prison town scored like a 1981 synth thriller) ---------- */
+// lead: a slow-opening analogue lead, two oscillators a few cents apart, a lazy vibrato
+INST.lead = function (R, m, t, d, v, o) {
+  const f = hz(m), end = t + d + 0.25, g = R.ctx.createGain(), lp = filt(R, 'lowpass', 700, 4);
+  const a = osc(R, 'sawtooth', f * 0.985, t, end + 0.05), b = osc(R, 'square', f * 1.004, t, end + 0.05), bg = R.ctx.createGain();
+  a.frequency.exponentialRampToValueAtTime(f * 0.997, t + 0.07);
+  vibrato(R, a, t, f, 4.6, 14, 0.35, end); vibrato(R, b, t, f, 4.6, 14, 0.35, end);
+  bg.gain.value = 0.45; b.connect(bg); bg.connect(lp); a.connect(lp);
+  lp.frequency.setValueAtTime(600, t); lp.frequency.linearRampToValueAtTime(2600, t + Math.min(0.5, d * 0.6)); lp.frequency.setTargetAtTime(1700, t + Math.min(0.5, d * 0.6), 0.4);
+  lp.connect(g); env(g, t, 0.05, 0.17 * v, d, 0.25);
+  out(R, g, (o && o.pan) || 0.1, 0.45, 0.55);
+};
+// arp: a short plucked synth note for sequenced arpeggios, most of it in the echo
+INST.arp = function (R, m, t, d, v) {
+  const f = hz(m), end = t + Math.min(d, 0.22) + 0.12, g = R.ctx.createGain(), lp = filt(R, 'lowpass', 3000, 5);
+  const a = osc(R, 'square', f, t, end + 0.02), b = osc(R, 'sawtooth', f * 1.006, t, end + 0.02);
+  a.connect(lp); b.connect(lp);
+  lp.frequency.setValueAtTime(3600, t); lp.frequency.exponentialRampToValueAtTime(500, t + 0.16);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07 * v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, end);
+  lp.connect(g); out(R, g, -0.3, 0.3, 0.8);
+};
+// tack: a saloon upright, two strings a little apart and a hard hammer
+INST.tack = function (R, m, t, d, v) {
+  const lp = filt(R, 'lowpass', 5200), hp = filt(R, 'highpass', 140);
+  for (const tune of [0.9965, 1.004]) pluck(R, m, t, d, 0.2 * v, { bright: 0.75, decay: 0.9975, ring: 0.14, secs: 2, tune }).connect(lp);
+  pluck(R, m + 12, t, d, 0.05 * v, { bright: 0.8, decay: 0.994, ring: 0.08, secs: 1.5, tune: 1.003 }).connect(lp);
+  lp.connect(hp); out(R, hp, -0.15, 0.3, 0.05);
+};
+INST.tom = function (R, m, t, d, v) {
+  const f = hz(m || 45), x = osc(R, 'sine', f * 1.7, t, t + 0.45), g = R.ctx.createGain();
+  x.frequency.exponentialRampToValueAtTime(f, t + 0.09); g.gain.setValueAtTime(0.6 * v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4); x.connect(g);
+  const n = noiseSrc(R, t, t + 0.05), ng = R.ctx.createGain(), lp = filt(R, 'lowpass', 1500); ng.gain.setValueAtTime(0.25 * v, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.04); n.connect(lp); lp.connect(ng); ng.connect(g);
+  out(R, g, ((m || 45) - 43) * 0.08, 0.3);
+};
+INST.clap = function (R, m, t, d, v) {
+  const g = R.ctx.createGain(), bp = filt(R, 'bandpass', 1300, 1.4);
+  for (const dt of [0, 0.011, 0.023]) { const n = noiseSrc(R, t + dt, t + dt + 0.2), ng = R.ctx.createGain(); ng.gain.setValueAtTime(0.0001, t + dt); ng.gain.linearRampToValueAtTime(0.9 * v, t + dt + 0.002); ng.gain.exponentialRampToValueAtTime(0.0001, t + dt + (dt > 0.02 ? 0.16 : 0.012)); n.connect(ng); ng.connect(bp); }
+  bp.connect(g); out(R, g, 0.1, 0.45, 0.1);
+};
+// rattle: a rattlesnake, fast dry ticks that swell and fade over the note
+INST.rattle = function (R, m, t, d, v) {
+  const end = t + d, n = noiseSrc(R, t, end + 0.05), hp = filt(R, 'highpass', 4500), chop = R.ctx.createGain(), g = R.ctx.createGain();
+  const l = osc(R, 'square', 34, t, end + 0.05), lg = R.ctx.createGain(); lg.gain.value = 0.5; chop.gain.value = 0.5; l.connect(lg); lg.connect(chop.gain);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.25 * v, t + d * 0.6); g.gain.linearRampToValueAtTime(0.0001, end);
+  n.connect(hp); hp.connect(chop); chop.connect(g); out(R, g, 0.35, 0.25);
+};
+// wind: a slow breath of filtered noise across the note
+INST.wind = function (R, m, t, d, v) {
+  const end = t + d + 0.5, n = noiseSrc(R, t, end + 0.05, 0.7), bp = filt(R, 'bandpass', 500, 2.5), g = R.ctx.createGain();
+  bp.frequency.setValueAtTime(380, t); bp.frequency.linearRampToValueAtTime(900, t + d * 0.45); bp.frequency.linearRampToValueAtTime(420, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.5 * v, t + d * 0.45); g.gain.linearRampToValueAtTime(0.0001, end);
+  n.connect(bp); bp.connect(g); out(R, g, -0.2, 0.4);
+};
+const LEAD = { lead: [0.25, 12, 0.985], whistle: [0.25, 18, 0.97], harmonica: [0.125, 22, 0.95], trumpet: [0.5, 20, 0.97], fiddle: [0.25, 15], calliope: [0.5, 10], horns: [0.5, 8], jawharp: [0.125, 0] };
 const CHIP = {
   lead(R, m, t, d, v, name, o) { const [duty, vib, slide] = LEAD[name], to = o && o.to != null ? hz(o.to) : 0; out(R, chipTone(R, duty, hz(m), t, d, 0.11 * v, { vib: to ? 30 : vib, slide: to ? 0 : slide, to }), 0, 0.3); },
   pluck(R, m, t, d, v) { out(R, chipTone(R, 0.125, hz(m), t, d, 0.1 * v, { decay: 0.12, sus: 0.2, rel: 0.05 }), -0.1, 0.2); },
+  keys(R, m, t, d, v) { out(R, chipTone(R, 0.25, hz(m), t, d, 0.2 * v, { decay: 0.14, sus: 0.25, rel: 0.05 }), -0.1, 0.2); },
   soft(R, m, t, d, v) { out(R, chipTone(R, 0.5, hz(m), t, d, 0.035 * v, { vib: 8, rel: 0.12 }), 0.1, 0.3); },
   tri(R, m, t, d, v) { out(R, chipTone(R, 'triangle', hz(m), t, d, 0.3 * v, { rel: 0.02 }), 0, 0); },
 };
 const CHIPMAP = {
-  whistle: 'lead', harmonica: 'lead', trumpet: 'lead', fiddle: 'lead', calliope: 'lead', horns: 'lead', jawharp: 'lead',
-  twang: 'pluck', guitar: 'pluck', piano: 'pluck',
+  whistle: 'lead', harmonica: 'lead', trumpet: 'lead', fiddle: 'lead', calliope: 'lead', horns: 'lead', jawharp: 'lead', lead: 'lead',
+  twang: 'pluck', guitar: 'pluck', piano: 'pluck', tack: 'keys', arp: 'pluck',
   strings: 'soft', choir: 'soft', pad: 'soft',
   bass: 'tri', synbass: 'tri',
 };
@@ -494,6 +566,10 @@ const CHIPX = {
   steam(R, e, t, d) { for (const iv of (e.o && e.o.chord) || [0, 5, 9]) out(R, chipTone(R, 0.5, hz(e.m + iv), t, d, 0.045 * e.v, { slide: 0.92, to: e.o && e.o.doppler ? hz(e.m + iv) * 0.93 : 0, rel: 0.2 }), 0.2, 0.4); },
   chuff(R, e, t) { out(R, chipNoise(R, t, 0.08 + 0.1 * e.v, 0.22 * e.v, 1, 700), -0.2, 0); },
   clack(R, e, t) { out(R, chipNoise(R, t, 0.025, 0.15 * e.v, 1, 4000), 0.2, 0); out(R, chipNoise(R, t + 0.07, 0.025, 0.1 * e.v, 1, 4000), 0.2, 0); },
+  tom(R, e, t) { out(R, chipTone(R, 'triangle', hz(e.m || 45) * 1.6, t, 0.16, 0.5 * e.v, { to: hz(e.m || 45) }), 0, 0.1); },
+  clap(R, e, t) { out(R, chipNoise(R, t, 0.11, 0.22 * e.v, 1, 1000), 0.1, 0.1); },
+  rattle(R, e, t, d) { for (let x = 0; x < d; x += 0.06) out(R, chipNoise(R, t + x, 0.03, 0.1 * e.v * Math.sin(Math.PI * x / d), 1, 6000), 0.3, 0); },
+  wind(R, e, t, d) { const n = noiseSrc(R, t, t + d + 0.3), bp = filt(R, 'bandpass', 600, 2), g = R.ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.12 * e.v, t + d * 0.5); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.3); n.connect(bp); bp.connect(g); out(R, g, 0, 0); },
   stomp(R, e, t) { const x = chipTone(R, 'triangle', 90, t, 0.18, 0.55 * e.v, { to: 45 }); out(R, x, 0, 0.1); },
 };
 function voice(R, e, t, d) {
@@ -517,34 +593,64 @@ function compile(cue, mode) {
   const ev = S.ev.map(e => {
     let t = e.t;
     if (swing && Math.abs(t % 4 - 2) < 1e-6) t += swing * 2 / 3;
-    const jitter = hum ? (r() - 0.5) * 0.012 * hum : 0;
+    const jitter = hum ? r() * 0.012 * hum : 0;   // late only: a note on the loop point must not fall before it
     return Object.assign({}, e, { time: t * six + jitter, secs: e.d * six, v: e.v * (hum ? 1 + (r() - 0.5) * 0.1 * hum : 1) });
   }).sort((a, b) => a.time - b.time);
   const len = cue.bars * bar * six, from = cue.loopFrom == null ? null : cue.loopFrom * bar * six;
   return { ev, len, from, six };
 }
 
-/* ---------- live player ---------- */
-const P = { ctx: null, R: null, mode: '16bit', timer: null, cur: null, volume: 0.8 };
-function ensure(mode) {
+/* ---------- live player ----------
+ * One bed at a time (a cue that loops, or plays out), and stings over it. Every cue gets a rig of its own
+ * (2026-12-08), so:
+ * - a new bed crossfades over the old one: play(id, {fade: secs});
+ * - a looping bed's place is kept when it stops, and play(id, {resume: true}) picks it up there (the map is visited
+ *   for seconds at a time: starting each visit from bar 1 would only ever play its intro);
+ * - play(id, {at: bar}) starts at a bar;
+ * - sting(id, {duck}) plays a short cue over the bed, the bed ducked under it and brought back as it ends;
+ * - duck(level, secs) holds the bed down for a scene ("when Pettibone is right, the music drops out") and lets it
+ *   back up with duck(1). */
+const P = { ctx: null, mode: '16bit', cur: null, volume: 0.8, duck: 1, pos: {}, stings: new Set() };
+function context() {
   if (!P.ctx) P.ctx = new (root.AudioContext || root.webkitAudioContext)();
   if (P.ctx.state === 'suspended' && !P.paused) P.ctx.resume();
-  if (!P.R || P.R.mode !== mode) {
-    if (P.R) P.R.master.disconnect();
-    P.R = buildRig(P.ctx, mode);
-  }
-  return P.R;
+  return P.ctx;
+}
+// a cue's own level: the player's volume, the cue's gain, and its chip trim (chip voices sit lower in some cues)
+const levelOf = (cue, mode) => (cue.gain || 1) * (mode === 'chip' ? cue.chipGain || 1 : 1);
+function ramp(param, to, secs, at) {
+  const t = at == null ? P.ctx.currentTime : at;
+  param.cancelScheduledValues(t); param.setValueAtTime(param.value, t); param.linearRampToValueAtTime(Math.max(0.0001, to), t + Math.max(0.01, secs));
+}
+// a rig whose cue is over: fade it, stop its voices, and let it go
+function retire(R, fade) {
+  const now = R.ctx.currentTime, f = Math.max(0.02, fade == null ? 0.4 : fade);
+  ramp(R.master.gain, 0.0001, f, now);
+  for (const s of R.sources) { try { s.stop(now + f + 0.02); } catch (e) { /* already stopped */ } }
+  setTimeout(() => { try { R.out.disconnect(); R.lfo.stop(); } catch (e) { /* gone */ } }, (f + 0.5) * 1000);
+}
+// where a playing bed is, in seconds from the top of its cue (a loop folded back into its body)
+function posOf(st) {
+  const C = st.C, raw = P.ctx.currentTime - st.t0;
+  if (raw < C.len || !st.loop) return Math.max(0, raw);
+  return C.from + (raw - C.len) % (C.len - C.from);
 }
 function play(cue, opt) {
   opt = opt || {};
   if (typeof cue === 'string') cue = registry[cue];
   if (!cue || !(root.AudioContext || root.webkitAudioContext)) return null;
-  stop(0);
-  const mode = opt.mode || P.mode; P.mode = mode;
-  const R = ensure(mode), C = compile(cue, mode), ctx = P.ctx;
-  R.master.gain.cancelScheduledValues(ctx.currentTime); R.master.gain.setValueAtTime(P.volume * (cue.gain || 1), ctx.currentTime);
+  const ctx = context(), mode = opt.mode || P.mode, fade = opt.fade || 0;
+  P.mode = mode;
+  stop(fade);                                        // the old bed goes out as the new one comes in
+  const R = buildRig(ctx, mode), C = compile(cue, mode), now = ctx.currentTime, lead = 0.12;
+  R.duck.gain.value = P.duck;
   const loop = opt.loop !== false && C.from != null;
-  const st = { cue, C, R, idx: 0, t0: ctx.currentTime + 0.12, offset: 0, loop, onbar: opt.onbar, lastBar: -1 };
+  let p = opt.at != null ? opt.at * C.six * (cue.bar || 16) : opt.resume && P.pos[cue.id] != null ? P.pos[cue.id] : 0;
+  if (!(p >= 0) || p > C.len - 0.5) p = 0;
+  const lv = P.volume * levelOf(cue, mode), fin = fade || (p > 0 ? 0.8 : 0), g = R.master.gain;
+  if (fin) { g.setValueAtTime(0.0001, now); g.linearRampToValueAtTime(lv, now + lead + fin); } else g.setValueAtTime(lv, now);
+  const i0 = C.ev.findIndex(e => e.time >= p - 1e-6);
+  const st = { cue, C, R, idx: i0 < 0 ? C.ev.length : i0, t0: now + lead - p, offset: 0, loop, onbar: opt.onbar, lastBar: -1 };
   P.cur = st;
   const pump = () => {
     if (P.cur !== st) return;
@@ -574,10 +680,36 @@ function play(cue, opt) {
 function stop(fade) {
   const st = P.cur; if (!st) return;
   clearInterval(st.timer); P.cur = null;
-  const ctx = P.ctx, now = ctx.currentTime, f = fade == null ? 0.4 : fade, R = st.R;
-  R.master.gain.cancelScheduledValues(now); R.master.gain.setValueAtTime(R.master.gain.value, now); R.master.gain.linearRampToValueAtTime(0.0001, now + f + 0.01);
-  for (const s of R.sources) { try { s.stop(now + f + 0.02); } catch (e) { /* already stopped */ } }
+  if (st.loop) P.pos[st.cue.id] = posOf(st); else delete P.pos[st.cue.id];
+  retire(st.R, fade == null ? 0.4 : fade);
   if (st.onbar) st.onbar(-1);
+}
+function sting(cue, opt) {
+  opt = opt || {};
+  if (typeof cue === 'string') cue = registry[cue];
+  if (!cue || !(root.AudioContext || root.webkitAudioContext)) return null;
+  const ctx = context(), mode = opt.mode || P.mode, R = buildRig(ctx, mode), C = compile(cue, mode), t = ctx.currentTime + 0.05;
+  R.master.gain.value = P.volume * levelOf(cue, mode);
+  for (const e of C.ev) voice(R, e, t + e.time, e.secs);
+  const s = { cue, R, end: t + C.len };
+  P.stings.add(s);
+  const bed = P.cur && P.cur.R, d = opt.duck == null ? 0.3 : opt.duck;
+  if (bed && d < 1) {
+    const back = t + Math.max(0.3, C.len - 0.2);
+    ramp(bed.sduck.gain, d, 0.06, ctx.currentTime);
+    bed.sduck.gain.setValueAtTime(d, back); bed.sduck.gain.linearRampToValueAtTime(1, back + 1.2);
+  }
+  s.timer = setTimeout(() => { P.stings.delete(s); retire(R, 0.05); }, (C.len + 3) * 1000);
+  return s;
+}
+function duck(level, secs) {
+  P.duck = Math.max(0, Math.min(1, level));
+  if (P.cur && P.ctx) ramp(P.cur.R.duck.gain, P.duck, secs == null ? 0.25 : secs);
+}
+function stopAll(fade) {
+  stop(fade);
+  for (const s of P.stings) { clearTimeout(s.timer); retire(s.R, fade == null ? 0.2 : fade); }
+  P.stings.clear();
 }
 
 /* ---------- offline render, wav, check ---------- */
@@ -587,7 +719,7 @@ function render(cue, opt) {
   const mode = opt.mode || '16bit', C = compile(cue, mode), sr = opt.rate || 44100;
   const secs = opt.seconds || (C.len + 2.5);
   const ctx = new (root.OfflineAudioContext || root.webkitOfflineAudioContext)(2, Math.ceil(sr * secs), sr);
-  const R = buildRig(ctx, mode); R.master.gain.value *= cue.gain || 1;
+  const R = buildRig(ctx, mode); R.master.gain.value *= levelOf(cue, mode);
   for (const e of C.ev) if (e.time < secs && (!opt.only || opt.only.includes(e.inst))) voice(R, e, e.time + 0.02, e.secs);
   return ctx.startRendering();
 }
@@ -623,13 +755,16 @@ async function check(cue, mode) {
 root.DPMusic = {
   midi, hz, deg, chord, prog, Score, MODES,
   cues: registry, add(cue) { registry[cue.id] = cue; return cue; },
-  play, stop, render, wav, check, compile,
+  play, stop, sting, duck, stopAll, render, wav, check, compile,
   ok: !!(root.AudioContext || root.webkitAudioContext),
   // browsers start an AudioContext only from a tap: call resume() from one. pause(true) while the page is hidden.
   resume() { if (P.ctx && P.ctx.state === 'suspended' && !P.paused) P.ctx.resume(); },
   pause(on) { P.paused = !!on; if (!P.ctx) return; if (on) P.ctx.suspend(); else P.ctx.resume(); },
-  setVolume(v) { P.volume = v; if (P.R && P.cur) P.R.master.gain.setValueAtTime(v * (P.cur.cue.gain || 1), P.ctx.currentTime); },
+  setVolume(v) { P.volume = v; if (P.cur && P.ctx) ramp(P.cur.R.master.gain, v * levelOf(P.cur.cue, P.cur.R.mode), 0.1); },
+  // forget where the beds were (a new story starts its map from the top)
+  forget(id) { if (id) delete P.pos[id]; else P.pos = {}; },
   get playing() { return P.cur ? P.cur.cue.id : null; },
+  get ducked() { return P.duck; },
   get mode() { return P.mode; },
 };
 })(typeof window !== 'undefined' ? window : globalThis);
