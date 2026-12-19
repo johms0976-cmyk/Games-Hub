@@ -205,6 +205,17 @@ const GAMES = [
     status: "playable",
   },
   {
+    id: "long-ebb",
+    title: "The Long Ebb",
+    subtitle: "Solo — the sea has gone out: lead a captain over the drowned country, ring its bells, and be back before the water is",
+    category: "strategy",
+    players: "1",
+    duration: "30–60 min",
+    icon: "🔔",
+    accentColor: "#f3c25d",
+    status: "playable",
+  },
+  {
     id: "gwent",
     title: "Gwent: The Path",
     subtitle: "Solo deck-builder — the Witcher card game as a run: three acts, three bosses, three lives; or the Long Road, at Slay the Spire’s length",

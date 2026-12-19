@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0d1a20">
+<title>The Long Ebb</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden],.hide{display:none !important}
+html,body{margin:0;min-height:100%}
+body{background:#0d1a20;color:#eef3ee;font:16px/1.4 ui-rounded,-apple-system,"Segoe UI",system-ui,sans-serif;padding:var(--inset-top,env(safe-area-inset-top)) 10px calc(72px + var(--inset-bottom,env(safe-area-inset-bottom)))}
+header{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:#0d1a20;z-index:5;height:36px}
+#dot{width:12px;height:12px;border-radius:50%;background:#f3c25d;flex:none}
+#who{font-weight:800;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+#menuBtn{background:transparent;border:1px solid #35525c;color:#a3b8bd;border-radius:10px;padding:3px 12px;font-size:14px;flex:none}
+button{font:inherit}
+/* a game, not a page: no text selection, no Save to Photos, no pull to reload */
+html,body{overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+img{-webkit-user-drag:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+#mCodeBox textarea{width:100%;font:13px/1.35 ui-monospace,Consolas,monospace;background:#0a1419;color:#eef3ee;border:1px solid #35525c;border-radius:12px;padding:9px;margin-top:8px}
+#flash{position:fixed;left:12px;right:12px;bottom:calc(76px + var(--inset-bottom,env(safe-area-inset-bottom)));background:#3a1a18;border:1px solid #ff8a78;color:#ffe0d8;border-radius:12px;padding:11px 13px;font-size:14px;z-index:70}
+#flash.good{border-color:#8fd18a;background:#15342a}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:35;padding:8px 10px calc(10px + var(--inset-bottom,env(safe-area-inset-bottom)));background:linear-gradient(180deg,rgba(13,26,32,0),#0d1a20 22%)}
+.namein{display:flex;gap:8px;margin-top:6px}
+.namein input{flex:1;min-width:0;font:inherit;background:#0a1419;border:1px solid #35525c;color:#eef3ee;border-radius:12px;padding:10px}
+.namein .btn{width:auto !important;margin:0 !important;padding:10px 16px !important}
+/* the reveal, on a phone held upright */
+#finale .hf-title{font-size:min(6.2vh,9vw)}
+#finale .hf-sub{font-size:min(3.1vh,4.4vw)}
+#finale .hf-stage{gap:3vw;padding:0 3vw 9vh}
+#finale .hf-col{width:21vw}
+#finale .hf-name{font-size:min(3vh,4vw)}
+#finale .hf-tag{font-size:min(2vh,3vw)}
+#finale .hf-tot{font-size:min(4.4vh,7vw)}
+#finale .hf-part,#finale .hf-place{font-size:min(2.4vh,3.5vw)}
+#finale .hf-winner{font-size:min(10vh,12vw)}
+#finale .hf-winner small{font-size:min(3.4vh,4.6vw)}
+#finale .hf-skip{font-size:15px;padding:8px 14px}
+</style>
+</head>
+<body>
+<header><span id="dot"></span><span id="who"></span><button id="menuBtn">Menu</button></header>
+<div id="main"></div>
+<div id="bar" class="hide"></div>
+<div id="flash" class="hide"></div>
+<div id="zoom" class="hide"></div>
+<div id="msheet" class="hide"></div>
+<div id="finale"></div>
+
+<script src="finale.js"></script>
+<script src="le-build.js"></script>
+<script src="le-data.js"></script>
+<script src="le-engine.js"></script>
+<script src="le-bots.js"></script>
+<script src="le-words.js"></script>
+<script src="art-list.js"></script>
+<script src="le-art.js"></script>
+<script src="le-show.js"></script>
+<script src="le-host.js"></script>
+<script src="le-phone.js"></script>
+<script>
+'use strict';
+/* The Long Ebb on one phone: you and the house, no telly.
+ *
+ * The host and the handset run side by side in this page (LESSONS-CHECKLIST
+ * F1): le-host.js is the very one the hub's telly runs, talking to le-phone.js,
+ * the very one the hub's phones run, over an in-page bus instead of a socket.
+ * The game is saved on this phone after every move; the house stops while the
+ * screen is away; nothing is banked to any season. */
+(function checkVersions() {
+  const missing = [];
+  for (const [g, f] of [['LeData', 'le-data.js'], ['LeEngine', 'le-engine.js'], ['LeBots', 'le-bots.js'], ['LeWords', 'le-words.js'], ['LeArt', 'le-art.js'], ['LeShow', 'le-show.js'], ['LeHost', 'le-host.js'], ['LePhone', 'le-phone.js']])
+    if (!window[g] || window[g].VERSION !== 1) missing.push(f);
+  if (!missing.length) return;
+  const show = () => { document.body.innerHTML = '<div id="staleWarning" style="padding:12vw 8vw;text-align:center;font:600 18px/1.5 system-ui;color:#eef3ee"><div style="font-size:26px;color:#f3c25d;margin-bottom:12px">This page is out of date</div>Your phone kept an old copy of ' + missing.join(' and ') + '. Pull down to reload, or close the tab and open it again.</div>'; };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
+  throw new Error('stale assets: ' + missing.join(', '));
+})();
+
+const $ = id => document.getElementById(id);
+const esc = LeWords.esc;
+const ME = 'me', SAVE_KEY = 'longebb.solo.save', NAME_KEY = 'longebb.solo.name', PLAYED_KEY = 'longebb.solo.played', ASIDE_KEY = 'longebb.solo.save.aside';
+const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+/* Every write goes through here and says whether it held. */
+const set = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+/* On the Games-Hub site this page is games/long-ebb/; on the hub it is /game/longebb/. */
+const HUB = /\/games\/long-ebb\//.test(location.pathname) ? '../../index.html' : '/';
+/* This tab's mark on its saves, so two copies open never write over each other. */
+const TAB = Math.random().toString(36).slice(2, 10);
+const SOLO = { name: get(NAME_KEY) || 'Skipper', finCtl: null, writes: 0, saveFail: false, stopped: false, persistAsked: false, lost: null,
+  firstRun: !get(PLAYED_KEY) && !get(NAME_KEY) && !get(SAVE_KEY) };
+window.__LESOLO = SOLO;
+/* Installed on the home screen? (?standalone stands in, for tests.) */
+const standalone = () => /[?&]standalone/.test(location.search) || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+/* ?insets=top,bottom fakes the safe areas for a layout check. */
+(function fakeInsets() {
+  const m = /[?&]insets=(\d+),(\d+)/.exec(location.search);
+  if (m) { document.documentElement.style.setProperty('--inset-top', m[1] + 'px'); document.documentElement.style.setProperty('--inset-bottom', m[2] + 'px'); }
+})();
+
+/* ---------------- the one door every save goes through ---------------- */
+function saveGame(data) {
+  if (SOLO.stopped) return;
+  if (data) Object.assign(data, { tab: TAB, w: ++SOLO.writes, build: window.LE_BUILD });
+  if (!set(SAVE_KEY, data ? JSON.stringify(data) : null)) {
+    if (!SOLO.saveFail) { SOLO.saveFail = true; setTimeout(() => phone.flash('This phone isn’t keeping your save: its storage is full or switched off. Menu, then Back up, gives you a copy to keep.'), 0); }
+    return;
+  }
+  SOLO.saveFail = false;
+  if (data) {
+    set(PLAYED_KEY, '1');
+    /* Installed: ask the phone to keep this site's storage. */
+    if (!SOLO.persistAsked && standalone() && navigator.storage && navigator.storage.persist) { SOLO.persistAsked = true; try { navigator.storage.persist().catch(() => {}); } catch (e) { /* it was only a request */ } }
+  }
+}
+/* Another tab of this game wrote the save: this one stops writing and says so. */
+window.addEventListener('storage', e => {
+  if (e.key !== SAVE_KEY || SOLO.stopped) return;
+  let s = null;
+  try { s = JSON.parse(e.newValue || 'null'); } catch (x) { /* not ours */ }
+  if (S.screen === 'lobby') { H.publish(); return; }
+  if (!s || s.tab === TAB) return;
+  SOLO.stopped = true;
+  H.input(ME, { t: 'vis', hidden: true });
+  $('msheet').innerHTML = '<div class="leveil"></div><div class="lesheet" id="otherTab"><div class="t">Open in another tab</div><div class="s">This game was carried on in another tab or window. This one has stopped saving, so the two can’t write over each other.</div><button class="btn" id="mReload">Reload here</button></div>';
+  $('msheet').classList.remove('hide');
+  $('mReload').onclick = () => location.reload();
+});
+/* The name goes into third-person lines ("Skipper walks on"), so not "you". */
+const nameOk = n => n && !/^(you|me|i|myself)$/i.test(n.trim());
+
+/* ---------------- the in-page bus ---------------- */
+let phone = null;
+const deliver = m => { const s = JSON.stringify(m); setTimeout(() => phone && phone.receive(JSON.parse(s)), 0); };
+const H = LeHost.create({
+  solo: true, T: window.__LET || undefined,
+  toAll: deliver,
+  toSeat: (id, m) => { if (id === ME) deliver(m); },
+  flash: (id, text, tone) => { if (id === ME) setTimeout(() => phone.flash(text, tone), 0); },
+  humans: () => [{ id: ME, name: SOLO.name }],
+  remote: () => ME,
+  save: saveGame,
+  menu: () => { location.href = HUB; },
+  onFinale: (fin, data) => playFinale(fin, data),
+  skipFinale: () => { if (SOLO.finCtl) SOLO.finCtl.skip(); }
+});
+SOLO.H = H;
+const S = H.S;
+
+document.head.insertAdjacentHTML('beforeend', LeArt.styles() + '<style>' + LePhone.STYLES + LeShow.STYLES + '</style>');
+phone = LePhone.create({
+  solo: true, root: $('main'), bar: $('bar'), flashEl: $('flash'), zoomEl: $('zoom'),
+  send: m => setTimeout(() => H.input(ME, m), 0),
+  scrollTop: () => window.scrollTo(0, 0),
+  onMe: me => { if (me) $('dot').style.background = me.hex; },
+  lobbyTop
+});
+SOLO.phone = phone;
+phone.setMe(ME, SOLO.name);
+$('who').textContent = SOLO.name;
+LeArt.preload(['cap', 'place', 'me', 'foe', 'bell']);
+
+/* ---------------- the first screen: your name, and the game you left ---------------- */
+function savedGame() { try { const s = JSON.parse(get(SAVE_KEY) || 'null'); return s && s.createOpts && s.v === LeHost.SAVE_V ? s : null; } catch (e) { return null; } }
+/* A save that cannot be carried on is never dropped in silence: it is put aside,
+   where Back up still reaches it, and the first screen says so. */
+function setAside(why) {
+  const raw = get(SAVE_KEY);
+  if (raw) set(ASIDE_KEY, raw);
+  set(SAVE_KEY, null);
+  SOLO.lost = why;
+}
+if (get(SAVE_KEY) && !savedGame()) setAside('It was made before the rules changed, so it cannot be carried on. It is kept aside: Menu, then Back up, still copies it.');
+/* The whole game as text (Back up / Restore). */
+const CODE_HEAD = 'EBB-SAVE:';
+function saveCode() { H.flushSave(); const raw = get(SAVE_KEY) || get(ASIDE_KEY); return raw ? CODE_HEAD + raw : ''; }
+function readCode(text) {
+  const x = String(text || '').trim();
+  if (x.indexOf(CODE_HEAD) !== 0) return null;
+  try { const s = JSON.parse(x.slice(CODE_HEAD.length)); return s && s.createOpts && s.v === LeHost.SAVE_V && Array.isArray(s.moves) && Array.isArray(s.rows) ? s : null; } catch (e) { return null; }
+}
+function lobbyTop() {
+  const sv = savedGame();
+  let out = '<div class="lecard"><div class="t" style="font-size:24px;color:#f3c25d">The Long Ebb</div><div class="s">Once in a hundred years the sea goes out from drowned Orrow. Walk out after it, find the bells, and ring them before the water comes back.</div></div>';
+  if (SOLO.lost) out += '<div class="lecard" id="lostCard" style="border-color:#ff8a78"><div class="t">Your saved game is gone</div><div class="s">' + esc(SOLO.lost) + '</div></div>';
+  if (sv) {
+    const me = (sv.rows || []).find(x => x.name === SOLO.name);
+    out += '<div class="lecard" style="border-color:#f3c25d"><div class="t">Your game is waiting</div><div class="s">Tide ' + esc(sv.round) + ' of ' + esc(sv.tides) + (me ? ', ' + esc(me.renown) + ' Renown' : '') + ', with ' + esc((sv.rows || []).filter(r => r.name !== SOLO.name).map(r => r.name).join(', ') || 'nobody else') + '.</div>' +
+      '<button class="btn" id="resume">Carry on</button><button class="btn ghost" id="abandon">Throw it away</button></div>';
+  } else if (SOLO.firstRun) out += '<div class="lecard" id="firstRun" style="border-color:#f3c25d"><div class="t">First time here?</div><div class="s">A short game against one gentle house captain is picked for you. A tip appears when each rule first matters, and Coach tells you what a good captain would do. Know it already? Change anything below.</div></div>';
+  return out + '<div class="lecard"><div class="t">Your name</div><div class="namein"><input id="nameIn" maxlength="14" value="' + esc(SOLO.name) + '" autocomplete="off"><button class="btn ghost" id="nameGo">Save</button></div></div>';
+}
+document.addEventListener('click', ev => {
+  const t = ev.target;
+  if (t.id === 'nameGo') {
+    const v = $('nameIn').value.trim();
+    if (!nameOk(v)) { phone.flash('Choose a name the log can use, as in “' + (SOLO.name || 'Skipper') + ' walks on”.'); return; }
+    SOLO.name = v; set(NAME_KEY, v); $('who').textContent = v; phone.setMe(ME, v); H.publish();
+    phone.flash('Saved.', 'good');
+  }
+  if (t.id === 'resume') {
+    const sv = savedGame();
+    if (sv && H.resume(sv)) SOLO.lost = null;
+    else { setAside('It did not replay the way it was played, so it was not carried on. It is kept aside: Menu, then Back up, still copies it.'); H.publish(); }
+  }
+  if (t.id === 'abandon') {
+    if (t.dataset.armed !== '1') { t.dataset.armed = '1'; t.textContent = 'Tap again to throw it away'; return; }
+    set(SAVE_KEY, null); H.publish();
+  }
+});
+
+/* ---------------- the menu ---------------- */
+$('menuBtn').onclick = () => {
+  if (SOLO.stopped) return;
+  const playing = S.screen !== 'lobby', code = saveCode();
+  $('msheet').innerHTML = '<div class="leveil"></div><div class="lesheet"><div class="t">The Long Ebb</div><div class="s">Your game is saved on this phone after every move, and the house waits while your screen is off.</div><ol class="tc-o">' + LeWords.TURN.map(x => '<li>' + x + '</li>').join('') + '</ol>' +
+    '<div id="mCodeBox" class="hide"><textarea id="mCode" rows="4" spellcheck="false" autocomplete="off"></textarea><div class="s" id="mCodeNote"></div><button class="btn ghost" id="mCodeGo"></button></div>' +
+    '<button class="btn" id="mClose">' + (playing ? 'Back to the game' : 'Close') + '</button><button class="btn ghost" id="mTips">Show the tips again</button>' + (playing ? '<button class="btn ghost" id="mQuit">Give up this game</button>' : '') + '' +
+    (code ? '<button class="btn ghost" id="mBackup">Back up: copy this game as text</button>' : '') + (!playing ? '<button class="btn ghost" id="mRestore">Restore a game from its text</button>' : '') +
+    '<button class="btn ghost" id="mReload">Reload</button><button class="btn ghost" id="mHub">Games menu' + (playing ? ' (your game is saved)' : '') + '</button>' +
+    '<div class="s" id="mBuild" style="text-align:center;font-size:12.5px;margin-top:10px">An original game, with its own rules, story and pictures. Build ' + esc(window.LE_BUILD || '?') + (standalone() ? ', installed' : '') + '</div></div>';
+  $('msheet').classList.remove('hide');
+  const close = () => { $('msheet').classList.add('hide'); $('msheet').innerHTML = ''; };
+  $('mClose').onclick = close;
+  $('msheet').firstChild.onclick = close;
+  $('mTips').onclick = () => { phone.P.tips = {}; set('le.tips', null); close(); phone.render(); };
+  $('mHub').onclick = () => { H.flushSave(); location.href = HUB; };
+  $('mReload').onclick = () => { H.flushSave(); location.reload(); };
+  const box = $('mCodeBox'), ta = $('mCode'), said = $('mCodeNote'), go = $('mCodeGo');
+  if ($('mBackup')) $('mBackup').onclick = () => {
+    box.classList.remove('hide');
+    ta.value = saveCode();
+    said.textContent = 'Keep this text somewhere safe, such as a message to yourself. Restore takes it on any phone.';
+    go.textContent = 'Copy';
+    go.onclick = () => {
+      ta.select();
+      const done = () => { go.textContent = 'Copied'; }, old = () => { try { if (document.execCommand('copy')) done(); else go.textContent = 'Select the text and copy it'; } catch (e) { go.textContent = 'Select the text and copy it'; } };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, old); else old();
+    };
+    box.scrollIntoView({ block: 'nearest' });
+  };
+  if ($('mRestore')) $('mRestore').onclick = () => {
+    box.classList.remove('hide');
+    ta.value = '';
+    const sv = savedGame();
+    said.textContent = 'Paste the text that Back up gave you.' + (sv ? ' It replaces the game saved on this phone (tide ' + sv.round + ').' : '');
+    go.textContent = 'Restore';
+    go.onclick = () => {
+      const s = readCode(ta.value);
+      if (!s) { said.textContent = 'That is not a saved game this version can read. Paste the whole text, starting with ' + CODE_HEAD; return; }
+      if (!set(SAVE_KEY, JSON.stringify(s))) { said.textContent = 'This phone would not keep it: its storage is full or switched off.'; return; }
+      SOLO.lost = null;
+      close();
+      H.publish();
+      phone.flash('Restored. Tap Carry on to pick it up in tide ' + s.round + '.', 'good');
+    };
+    box.scrollIntoView({ block: 'nearest' });
+  };
+  if ($('mQuit')) $('mQuit').onclick = ev => {
+    const b = ev.currentTarget;
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Tap again to give it up'; return; }
+    close();
+    if (SOLO.finCtl) { SOLO.finCtl.stop(); SOLO.finCtl = null; }
+    H.input(ME, { t: 'quit' });
+  };
+};
+
+/* ---------------- the reveal, on the phone ---------------- */
+function playFinale(fin, data) {
+  if (!window.HubFinale) { H.finaleStage(fin.n, 'table'); return; }
+  const players = data.players.map(p => Object.assign({}, p, { figure: LeArt.captain(S.g.result.rows.find(r => r.id === p.id).captain) }));
+  SOLO.finCtl = HubFinale.play(Object.assign({}, data, {
+    root: $('finale'), players, sound: null,
+    onStage(stage, info) { H.finaleStage(fin.n, stage, info && info.label); },
+    onDone() { H.finaleStage(fin.n, 'table'); const c = SOLO.finCtl; SOLO.finCtl = null; setTimeout(() => { if (c) c.stop(); }, 0); }
+  }));
+}
+
+/* The house stops while the phone is away. */
+document.addEventListener('visibilitychange', () => {
+  if (SOLO.stopped) return;
+  const hidden = document.visibilityState === 'hidden';
+  H.input(ME, { t: 'vis', hidden });
+  if (!hidden && swReg) swReg.update().catch(() => { /* no signal */ });
+});
+
+/* Updates: a new build never swaps files under a game. It waits, and is taken
+   at the first screen, or at the next cold start, when nothing is running. */
+let swReg = null;
+function takeUpdate() {
+  const w = swReg && swReg.waiting;
+  if (!w || S.screen !== 'lobby' || SOLO.taking || !$('msheet').classList.contains('hide') || (document.activeElement && document.activeElement.id === 'nameIn')) return;
+  SOLO.taking = true;
+  w.addEventListener('statechange', () => { if (w.state === 'activated') location.reload(); });
+  w.postMessage('take-over');
+}
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(reg => { swReg = reg; takeUpdate(); }).catch(() => { /* plays without it */ });
+
+setInterval(() => { H.tick(); takeUpdate(); }, 1000);
+/* A new player's first game is a short one against a gentle house. */
+if (SOLO.firstRun) { H.setOpt('level', 'easy'); H.setOpt('tides', 4); }
+H.publish();
+</script>
+</body>
+</html>
