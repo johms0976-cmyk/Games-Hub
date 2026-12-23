@@ -38,6 +38,17 @@ const GAMES = [
     icon: "🏎️",
     accentColor: "#e74c3c",
     status: "playable",
+  },
+  {
+    id: "overwound",
+    title: "Overwound",
+    subtitle: "Wind-up cars, after closing time",
+    category: "board",
+    players: "1-4",
+    duration: "5-20 min",
+    icon: "🗝️",
+    accentColor: "#ff8a1f",
+    status: "playable",
   }, 
     {
     id: "five-crowns",

@@ -1,0 +1,143 @@
+/* =====================================================================
+   TOYS: what Overwound adds on top of the forked stylesheets.
+   Loaded last by all three pages (index, telly, phone).
+   ===================================================================== */
+[hidden]{display:none !important}
+.sheet h1,.sheet h2,#topbar h1{letter-spacing:1px}
+.sheet .tag,.trackcard .tc-meta,.phase-hint,.cupcard .tc-rounds,.optgroup .olbl,#toast,.gauge .lbl,
+#topbar .sub,#logtoggle,#logbody{letter-spacing:.2px;text-transform:none;font-family:system-ui,sans-serif}
+.sheet .tag,.trackcard .tc-meta,.cupcard .tc-rounds,.optgroup .olbl,.phase-hint{font-size:13px;line-height:1.4}
+.phase-title{letter-spacing:1px;font-size:16px}
+.gauge .lbl,#topbar .sub{font-size:11px}
+#logtoggle,#logbody{font-size:12.5px}
+#toast{font-size:15px}
+
+/* ---------- buttons: enamel with a brass rim ---------- */
+button.act{background:linear-gradient(180deg,#3b7fc0,#1f538a);border-color:#d9a53c;box-shadow:0 3px 0 #0e2c4c,inset 0 1px 0 rgba(255,255,255,.3);
+  letter-spacing:.8px;font-size:15px}
+button.act:active{box-shadow:0 1px 0 #0e2c4c}
+button.act.hot{background:linear-gradient(180deg,#e2603f,#a5301a);border-color:#f5c451}
+
+/* ---------- cards: a toy on coloured rays, its number in the corner ---------- */
+.card{border:2px solid #fff4dc;border-radius:9px;color:#241a12;overflow:hidden;box-shadow:0 0 0 1.5px #1b1420,0 3px 6px rgba(0,0,0,.5)}
+.card .cv{font-size:32px}
+.card .ct{letter-spacing:.2px;text-transform:none;font-size:10.5px;line-height:1.15;opacity:1}
+.card.pic{--a:#7d8fb0;--b:#6c7fa2;justify-content:flex-end;color:#fff;background:var(--art) 60% 66%/96% no-repeat,radial-gradient(circle at 50% 48%,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 46%),repeating-conic-gradient(from 6deg at 50% 48%,var(--a) 0 12deg,var(--b) 12deg 24deg)}
+.card.pic .cv,#panel .card.pic .cv{position:absolute;left:5px;top:2px;font:400 31px/1 "Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;-webkit-text-stroke:4px #1b1420;paint-order:stroke fill;font-weight:800}
+.card.pic .ct{align-self:stretch;margin:0;padding:3px 1px 4px;background:#1b1420;color:#fff4dc;white-space:nowrap;font-size:10px;letter-spacing:0}
+.card.pic::before,.card.pic::after,.card.up .cv::before{content:none}
+.card.p0{--art:url("../assets/cards/0.webp")}
+.card.p1{--art:url("../assets/cards/1.webp");--a:#5cc83c;--b:#46b02c}
+.card.p2{--art:url("../assets/cards/2.webp");--a:#22b4e8;--b:#1499d0}
+.card.p3{--art:url("../assets/cards/3.webp");--a:#ffc42a;--b:#f5ad10}
+.card.p4{--art:url("../assets/cards/4.webp");--a:#ff8a2a;--b:#f27112}
+.card.p5{--art:url("../assets/cards/5.webp");--a:#a55cf0;--b:#8c40dc}
+.card.pstrain{--art:url("../assets/cards/strain.webp");--a:#e8352c;--b:#c41f22}
+.card.pwobble{--art:url("../assets/cards/wobble.webp");--a:#ff74b4;--b:#f2559c}
+.card.garage{--a:#1fb59c;--b:#159a86;background:radial-gradient(84% 56% at 50% 37%,#fff9ea 0 57%,transparent 58%),repeating-conic-gradient(from 6deg at 50% 48%,var(--a) 0 12deg,var(--b) 12deg 24deg);color:#1d4d40;border-color:#fff4dc}
+.card.garage.sponsor{--a:#5b6cf0;--b:#4656d6;color:#26307c}
+.card.garage{justify-content:flex-start;background:radial-gradient(circle at 50% 27%,#fff9ea 0 27px,#1b1420 28px 29px,transparent 30px),repeating-conic-gradient(from 6deg at 50% 27%,var(--a) 0 12deg,var(--b) 12deg 24deg)}
+.card.garage .cv{flex:none;display:flex;align-items:center;justify-content:center;height:52%;letter-spacing:-.5px;white-space:nowrap}
+.card.garage .chips{flex:none;margin:0}
+.card.garage .ct{order:3;margin:auto 0 0;align-self:stretch;min-height:23px;display:flex;align-items:center;justify-content:center;padding:2px 2px 3px;background:#1b1420;color:#fff4dc;font-weight:800;letter-spacing:0;font-size:9.5px;line-height:1.05}
+.card .chips{position:relative;z-index:1}
+.drawpile{background:repeating-conic-gradient(#24588f 0 25%,#1d4a7b 0 50%) 0 0/16px 16px;border-color:#1b1410;box-shadow:0 3px 6px rgba(0,0,0,.5),inset 0 0 0 3px #d9a53c}
+.drawpile .dp-face{letter-spacing:.5px;text-transform:none;font-size:13px;color:#fff6df;text-shadow:0 1px 3px #000}
+.hpip{border-radius:9px 9px 3px 3px;background:linear-gradient(180deg,#ffd77a,#c98a1a);box-shadow:none}
+.hpip.empty{background:#0d1726}
+
+/* ---------- the toys on cards and screens ---------- */
+.toypic{position:relative;width:100%;height:100%;isolation:isolate}
+.toypic img{display:block;width:100%;height:100%;object-fit:contain}
+.toypic i{position:absolute;inset:0;mix-blend-mode:multiply}
+.boardthumb{display:block;width:100%;height:100%;object-fit:cover}
+.tm-art .boardthumb{height:auto}
+.trackcard .tc-art{background:#0d1726;border-color:#0a1220}
+.trackcard .tc-name{text-transform:none;letter-spacing:.3px}
+.trackcard .tc-go{letter-spacing:.3px;text-transform:none;font-size:14px}
+.tc-icon{display:flex;align-items:center;justify-content:center;font-size:40px}
+#stage+#raceload{z-index:200}
+.howto{margin-top:14px;font:13.5px/1.5 system-ui,sans-serif;color:var(--cream)}
+.howto summary{cursor:pointer;color:var(--purple-glow);font-weight:700;padding:8px 0}
+.howto p{margin:0 0 9px}
+.sheet.tspicker .howto{flex:0 1 auto;overflow-y:auto;max-height:44vh}
+
+.tm-meta{text-transform:none;letter-spacing:.2px;font:600 13px/1.4 system-ui,sans-serif}
+@media (max-width:480px){.trackcard .tc-go{display:none}.tc-icon.tc-art{width:62px;height:62px}.trackcard .tc-body{padding-right:4px}}
+
+/* ---------- title ---------- */
+#stage{position:fixed;inset:0;z-index:310;cursor:pointer;overflow:hidden;background:#0b1420 url("../assets/boards/bedroom.webp") 50% 60%/cover;
+  display:flex;align-items:center;justify-content:center;transition:opacity .65s ease}
+#stage::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 46%,rgba(8,14,26,.72),rgba(8,14,26,.25) 70%,rgba(8,14,26,.7))}
+#stage.hide{opacity:0;pointer-events:none}
+#title{position:relative;text-align:center;color:#fff4dd;text-shadow:0 4px 0 #1b1410,0 10px 26px rgba(0,0,0,.6)}
+#title .over,#title .wound{font-family:var(--disp);font-weight:800;line-height:.86;font-size:clamp(64px,17vw,170px);letter-spacing:-.02em}
+#title .wound{color:#f5c451}
+#title p{margin:20px 0 26px;font:600 clamp(14px,3.6vw,20px)/1.3 system-ui,sans-serif;text-shadow:0 2px 8px #000}
+#start{display:inline-block;padding:15px 30px;border-radius:99px;border:3px solid #d9a53c;background:linear-gradient(180deg,#e2603f,#a5301a);
+  font-weight:800;font-size:20px;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:0 5px 0 #4d160b,0 14px 30px rgba(0,0,0,.45)}
+
+/* ---------- before a race ---------- */
+.gantry{display:flex;gap:14px}
+.lamp{width:26px;height:26px;border-radius:50%;background:#0d1726;border:3px solid #8a6a2c;transition:background .15s}
+.lamp.on{background:#f5c451;box-shadow:0 0 18px rgba(245,196,81,.7)}
+#raceload{background:radial-gradient(100% 90% at 50% 40%,#22405f,#0b1420 75%)}
+.winder{width:min(56vw,300px);animation:wind .62s ease-in-out infinite}
+.winder img{display:block;width:100%}
+@keyframes wind{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg) translateY(-3px)}}
+#raceload .rl-track{letter-spacing:.5px;text-transform:none}
+#raceload .rl-sub,.load-status{letter-spacing:.2px;text-transform:none;font:600 15px/1.4 system-ui,sans-serif}
+
+/* ---------- off the track ---------- */
+#spinModal .sheet{border-color:#e2513a}
+#spinModal h2{letter-spacing:.5px}
+.spinart{height:170px;margin:0 0 14px;border-radius:12px;overflow:hidden;background:linear-gradient(rgba(10,18,32,.25),rgba(10,18,32,.25)),url("../assets/boards/shopfloor-small.webp") 30% 72%/190%}
+#spinModal .spinart img{height:100%;width:auto;margin:0 auto;border:0;box-shadow:none;animation:tumble .9s cubic-bezier(.3,.7,.5,1.2) both}
+@keyframes tumble{0%{transform:translate(-120px,-120px) rotate(-20deg)}60%{transform:translate(8px,22px) rotate(205deg)}80%{transform:translate(14px,8px) rotate(172deg)}100%{transform:translate(16px,22px) rotate(180deg)}}
+#spinModal .spinsub{font:15px/1.45 system-ui,sans-serif;color:var(--cream)}
+@media (prefers-reduced-motion:reduce){.winder{animation:none}#spinModal .spinart img{animation:none;transform:translate(16px,22px) rotate(180deg)}}
+
+/* game.js adds its own car-select styles after this file, hence the body */
+/* ---------- car select ---------- */
+body .carsel .cs-h1,body .carsel .cs-name,body .carsel .cs-num{font-style:normal;letter-spacing:.5px}
+body .carsel .cs-h1,body .carsel .cs-name{text-transform:none}
+body .carsel .cs-era,body .carsel .cs-where,body .carsel .cs-bar .lbl{font-style:normal;text-transform:none;letter-spacing:.2px;font-size:13px}
+body .carsel .cs-blurb{font-size:14px;color:var(--cream)}
+body .carsel .cs-actions button{text-transform:none;letter-spacing:.3px;font-size:15px}
+body .carsel .cs-actions #deckgo{color:#241a06}
+body .carsel .cs-stage{background:radial-gradient(90% 70% at 50% 40%,#2a4d70,#0d1726 76%)}
+body .carsel .cs-stage .dk-model{width:auto;height:92%}
+body .carsel .cs-stage>div{height:100%;display:flex;justify-content:center}
+
+/* ---------- the phone ---------- */
+.hr-cls .toypic{height:84px;margin-bottom:4px}
+.hr-cls .n{letter-spacing:.2px;font-size:16px}
+.hr-cls .b{font-size:12.5px}
+.hr-seg button{letter-spacing:.2px}
+#hdr .who{letter-spacing:.3px;text-transform:none;font-size:17px}
+#hdr .sub{letter-spacing:.2px;text-transform:none;font:12px system-ui,sans-serif}
+#strip .t .l{letter-spacing:.2px;text-transform:none;font:11px system-ui,sans-serif}
+#radioToggle,#radioBody{font:12.5px/1.6 system-ui,sans-serif}
+#join h1{font-size:44px;letter-spacing:-.5px;text-transform:none}
+#join p{font-size:15px}
+
+#hubNote{letter-spacing:.2px;text-transform:none;font:600 14px/1.2 system-ui,sans-serif}
+.brief-card{min-height:0;width:min(100%,290px)}
+.bc-kind,.bc-name{letter-spacing:.3px;text-transform:none}.bc-kind{font-size:13px}.bc-name{font-size:21px}
+.bc-text,.bc-foot,.bc-flavor{font:15px/1.45 system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.bc-flavor{font-size:13px;opacity:.75}
+.deckcard .dk-art img{object-fit:contain}
+#topbar h1{font-size:15px;line-height:1.1}
+#wchip{letter-spacing:.2px;text-transform:none;font-size:11px}
+@media (max-width:600px){#topbar .ttl{display:none}#topbar h1{font-size:18px}}
+
+/* ---------- index.html on a wide screen: the board beside the cards ---------- */
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+  body:not(.hub-tv){display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,30vw,460px);grid-template-rows:auto auto minmax(0,1fr) auto}
+  body:not(.hub-tv) #topbar{grid-column:1/-1}
+  body:not(.hub-tv) #trackwrap{grid-column:1;grid-row:2/4;min-height:0;display:flex}
+  body:not(.hub-tv) #trackwrap>svg{width:100%;height:100%}
+  body:not(.hub-tv) #gauges{grid-column:2;grid-row:2}
+  body:not(.hub-tv) #panel{grid-column:2;grid-row:3;min-height:0;padding-bottom:20px}
+  body:not(.hub-tv) #logwrap{position:relative;grid-column:1/-1;grid-row:4}
+}

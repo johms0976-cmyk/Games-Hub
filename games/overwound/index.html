@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#101a29">
+<title>Overwound</title>
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/toys.css">
+
+<!-- The game on one screen: one player, or a few passing it round. Open this
+     file and it plays. Forked from the HEAT fan game (../heat, Apache 2.0);
+     what changed is listed in ARCHITECTURE.md. -->
+</head>
+<body>
+
+<div id="stage" role="button" tabindex="0" aria-label="Start">
+  <div id="title">
+    <div class="over">Over</div><div class="wound">wound</div>
+    <p>Clockwork racing after closing time</p>
+    <div id="start">Turn the key</div>
+  </div>
+</div>
+
+<!-- ===== before each race ===== -->
+<div id="raceload">
+  <div>
+    <div class="rl-track" id="rlTitle"></div>
+    <div class="rl-sub" id="rlSub"></div>
+  </div>
+  <div class="winder"><img src="assets/toys/racer-big.webp?v=2" alt=""></div>
+  <div class="gantry"><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div></div>
+  <div>
+    <div class="load-bar"><div class="load-fill" id="rlFill"></div></div>
+    <p class="load-status" id="rlStatus"></p>
+  </div>
+</div>
+
+<div id="topbar">
+  <div class="badge">17</div>
+  <div class="hdrtext">
+    <h1>OVERWOUND <span style="color:var(--purple-glow)">·</span> </h1>
+    <div class="subrow">
+      <div class="sub" id="roundlbl">Wind it up</div>
+      <div id="wchip" hidden></div>
+    </div>
+  </div>
+  <div id="standings"></div>
+  <button id="menubtn" aria-label="Menu" title="Menu">☰</button>
+</div>
+
+<div id="trackwrap">
+  <svg id="tracksvg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet"></svg>
+</div>
+
+<div id="gauges">
+  <div class="gauge"><div class="lbl">Gear</div><div class="val" id="g-gear">1</div></div>
+  <div class="gauge heatg"><div class="lbl">Spring</div><div class="val" id="g-heat">–</div></div>
+  <div class="gauge speedg"><div class="lbl">Speed</div><div class="val" id="g-speed">–</div></div>
+  <div class="gauge"><div class="lbl">Hand</div><div class="val" id="g-hand">7</div></div>
+  <div class="gauge deckg" id="g-deck-tile" title="Draw deck"><div class="lbl">Deck</div><div class="val" id="g-deck">–</div></div>
+  <div class="gauge"><div class="lbl">Position</div><div class="val" id="g-pos">–</div></div>
+</div>
+
+<!-- The panel is still built here, because it is what the phones mirror.
+     css/hub-tv.css keeps the hand off the wall. -->
+<div id="panel"></div>
+
+<div id="logwrap">
+  <button id="logtoggle" onclick="document.getElementById('logwrap').classList.toggle('open')">▸ shelf gossip…</button>
+  <div id="logbody"></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="confirmModal" class="overlay" style="display:none">
+  <div class="sheet">
+    <h2 id="cfTitle">⚠ You might tumble</h2>
+    <div class="tag" id="cfTag">At the corner</div>
+    <div id="cfBody" class="forecast spin cfbody"></div>
+    <div class="btnrow">
+      <button class="act hot" id="cfYes">Do it anyway</button>
+      <button class="act secondary" id="cfNo">Go back</button>
+    </div>
+  </div>
+</div>
+<div id="spinModal" class="overlay" style="display:none">
+  <div class="sheet">
+    <h2>Off the track!</h2>
+    <div class="spinart"><img src="assets/toys/racer-big.webp?v=2" alt=""></div>
+    <div class="spinsub" id="spinSub"></div>
+    <div class="btnrow"><button class="act hot" id="spinClose">Put me back</button></div>
+  </div>
+</div>
+<div id="trackModal" class="overlay" style="display:none">
+  <div class="sheet">
+    <div class="tag" id="tmEyebrow"></div>
+    <h2 id="tmName"></h2>
+    <div class="tm-art" id="tmArt"></div>
+    <div class="tm-meta" id="tmMeta"></div>
+    <div class="tm-brief" id="tmBrief"></div>
+    <div class="btnrow">
+      <button class="act secondary" id="tmCancel">Cancel</button>
+      <button class="act" id="tmNext">Next ▸</button>
+    </div>
+  </div>
+</div>
+<div id="setup" class="overlay"></div>
+
+
+<script src="shared/music.js"></script>
+<script src="shared/sound.js"></script>
+<script src="js/track-registry.js"></script>
+<script src="tracks/shopfloor.js"></script>
+<script src="tracks/workbench.js"></script>
+<script src="tracks/bedroom.js"></script>
+<script src="tracks/kitchen.js"></script>
+<script src="data/cups.js"></script>
+<script src="js/toycars.js"></script>
+<script src="js/game.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/intro.js"></script>
+</body>
+</html>
