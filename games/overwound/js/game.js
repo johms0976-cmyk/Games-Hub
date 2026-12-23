@@ -637,7 +637,7 @@ function cardLabel(c){
     case "upheat":return {cv:"!", ct:"Extra Strain", cls:"heatc pic pstrain"};
     case "heat":  return {cv:"!", ct:"Strain", cls:"heatc pic pstrain"};
     case "stress":return {cv:"+", ct:"Wobble", cls:"stressc pic pwobble"};
-    case "upg":   return {cv:upgValueLabel(c.def), ct:c.def.name, cls:"garage"+(c.def.curse?" curse":"")+(c.def.sponsor?" sponsor":""), def:c.def};
+    case "upg":   return {cv:upgValueLabel(c.def), ct:c.def.name, cls:"garage"+(c.def.choice&&c.def.choice.length>2?" long":"")+(c.def.curse?" curse":"")+(c.def.sponsor?" sponsor":""), def:c.def};
   }
 }
 /* build a playable card from a garage upgrade definition. Extra Heat upgrades
@@ -1238,47 +1238,55 @@ function showRaceLoading(title, sub, done){
 
 /* ---------------- mode select (first screen) */
 const CHAMP_POINTS = [9,6,4,3,2,1,0,0];   // podium points by finishing position
+/* The menus are tin signs (css/signs.css). One sign is a button: a picture, a name, a line in a dark strip. */
+const SIGN_PAINT = ["blue","teal","purple","pink"];
+const trackPaint = key => SIGN_PAINT[Math.max(0,Object.keys(TRACKS).indexOf(key)) % SIGN_PAINT.length];
+const LOGO = `<h1 class="logo-h1"><img src="assets/title/logo.webp" alt="Overwound"></h1>`;
+function tinSign(o){
+  const tag=o.still?"div":"button";
+  return `<${tag} class="sg ${o.paint} ${o.cls||""}" ${o.attr||""}>
+    <span class="sg-art">${o.art}</span>
+    <span class="sg-body"><span class="sg-name">${o.name}</span><span class="sg-meta">${o.meta}</span>${o.more||""}</span>${o.badge||""}
+  </${tag}>`;
+}
+const menuPic = n => `<img class="sg-toy" src="assets/title/icon-${n}.webp" alt="">`;
 function showModeSelect(){
   const el=$("#setup"); el.onclick=null; el.style.display="flex"; el.scrollTop=0;
-  el.innerHTML=`<div class="sheet tspicker">
-    <h1>Over<span>wound</span></h1>
-    <div class="tag">The shop is shut, the track is down, and somebody has found the key.</div>
-    <div class="tracklist" style="margin-top:6px">
-      <button class="trackcard" id="mode-single">
-        <div class="tc-art tc-icon">🏁</div>
-        <div class="tc-body"><div class="tc-name">Single Race</div>
-          <div class="tc-meta">One track, from the off to the flag. Add spare parts, or let the room join in.</div></div>
-        <div class="tc-go">Go ▸</div>
-      </button>
-      <button class="trackcard" id="mode-champ">
-        <div class="tc-art tc-icon">🏆</div>
-        <div class="tc-body"><div class="tc-name">Toybox Cup</div>
-          <div class="tc-meta">Four races for one trophy. Fit a new part to your car before each one.</div></div>
-        <div class="tc-go">Cup ▸</div>
-      </button>
-      <button class="trackcard" id="mode-hotseat">
-        <div class="tc-art tc-icon">🤝</div>
-        <div class="tc-body"><div class="tc-name">Pass &amp; Play</div>
-          <div class="tc-meta">2 to 4 of you round this one screen, handing it on each turn.</div></div>
-        <div class="tc-go">Local ▸</div>
-      </button>
+  el.innerHTML=`<div class="sheet tspicker front">
+    ${LOGO}
+    <div class="signs three">
+      ${tinSign({paint:"red",   attr:'id="mode-single"',  art:menuPic("race"),  name:"Single Race",     meta:"One track, start to flag"})}
+      ${tinSign({paint:"amber", attr:'id="mode-champ"',   art:menuPic("cup"),   name:"Toybox Cup",      meta:"Four races, one trophy"})}
+      ${tinSign({paint:"blue",  attr:'id="mode-hotseat"', art:menuPic("share"), name:"Pass &amp; Play", meta:"2 to 4 of you, one screen"})}
     </div>
-    <div class="btnrow" style="margin-top:14px;justify-content:center">
+    <div class="btnrow">
+      <button class="act secondary" id="mode-how">How to play</button>
       <button class="act secondary" id="mode-settings">⚙ Settings</button>
     </div>
-    <details class="howto"><summary>How to play</summary>
-      <p><b>Pick a gear, then play that many cards.</b> Gear 3 means three cards. Add them up: that is how far you go, and how fast you are going.</p>
-      <p><b>Corners have a limit.</b> Cross the striped line faster than the number on its stand and your spring takes 1 Strain for each 1 you are over.</p>
-      <p><b>Your spring can only take so much.</b> If it cannot take the Strain, you tumble off the track, go back behind the corner and drop to gear 1.</p>
-      <p><b>Used Strain comes back as cards.</b> They fill your hand and cannot be played. Drive in gear 1 or 2 to ease them back into the spring.</p>
-      <p><b>Finish next to or just behind another car</b> and you can tag along: 2 more spaces, free.</p>
-      <p><b>Short of speed?</b> Overwind: take 1 Strain and flip a card for extra. A Wobble card does the same when you play it, at no cost, but you cannot throw one away.</p>
-    </details>
   </div>`;
+  $("#mode-how").onclick=()=>showHowTo(showModeSelect);
   $("#mode-settings").onclick=()=>openSettings(showModeSelect);
   $("#mode-single").onclick=()=>{ G.mode="single"; G.hotseat=false; G.champ=null; showTrackSelect(); };
   $("#mode-champ").onclick=()=>{ G.mode="champ"; G.hotseat=false; showCupSelect(); };
   $("#mode-hotseat").onclick=()=>{ G.mode="single"; G.hotseat=true; G.champ=null; showTrackSelect(); };
+}
+/* How to play: from the front menu, or from a paused race. */
+function showHowTo(back){
+  const el=$("#setup"); el.onclick=null; el.style.display="flex"; el.scrollTop=0;
+  const step=(pic,head,text)=>`<div class="how"><i class="card pic ${pic}"></i><div><b>${head}</b><p>${text}</p></div></div>`;
+  el.innerHTML=`<div class="sheet rules teal">
+    <h2>How to play</h2>
+    <div class="racerules">
+      ${step("p3","Pick a gear, then play that many cards.","Gear 3 means three cards. Add them up: that is how far you go, and how fast you are going.")}
+      ${step("p5","Corners have a limit.","Cross the striped line faster than the number on its stand and your spring takes 1 Strain for each 1 you are over.")}
+      ${step("pstrain","Your spring can only take so much.","If it cannot take the Strain, you tumble off the track, go back behind the corner and drop to gear 1.")}
+      ${step("p0","Used Strain comes back as cards.","They fill your hand and cannot be played. Drive in gear 1 or 2 to ease them back into the spring.")}
+      ${step("p2","Tag along.","Finish next to or just behind another car and you can move 2 more spaces, free.")}
+      ${step("pwobble","Short of speed?","Overwind: take 1 Strain and flip a card for extra. A Wobble card does the same when you play it, at no cost, but you cannot throw one away.")}
+    </div>
+    <div class="btnrow"><button class="act" id="howBack">Got it</button></div>
+  </div>`;
+  $("#howBack").onclick=back;
 }
 
 /* pretty name for a track key, even one that has no board built yet */
@@ -1292,27 +1300,18 @@ function cupMissing(cup){ return (cup.tracks||[]).filter(k=>!TRACKS[k]); }
 /* Cup picker — sits between the title screen and the championship options. */
 function showCupSelect(){
   const el=$("#setup"); el.onclick=null; el.style.display="flex"; el.scrollTop=0;
-  const card=(cup)=>{
-    const missing=cupMissing(cup);
-    const rounds = cup.tracks
-      ? cup.tracks.map((k,i)=>`<div>R${i+1} · <b class="${TRACKS[k]?"":"missing"}">${trackName(k)}</b>${TRACKS[k]?"":" — not built yet"}</div>`).join("")
-      : `<div>Race 1–4 · your pick</div>`;
-    return `<button class="trackcard cupcard" data-cup="${cup.key}">
-      <div class="tc-art">${cup.icon}</div>
-      <div class="tc-body">
-        <div class="tc-name">${cup.name}</div>
-        <div class="tc-meta">${CUP_RACES} races · ${cup.blurb}</div>
-        <div class="tc-rounds">${rounds}</div>
-      </div>
-      <div class="tc-go">${cup.tracks && !missing.length ? "Cup ▸" : "Build ▸"}</div>
-    </button>`;
+  const card=(cup,n)=>{
+    const thumbs = cup.tracks
+      ? cup.tracks.map((k,i)=>`<i title="${trackName(k)}">${TRACKS[k]?trackThumb(TRACKS[k]):""}<b>${i+1}</b></i>`).join("")
+      : [1,2,3,4].map(i=>`<i class="empty"><b>${i}</b></i>`).join("");
+    return tinSign({paint:["purple","amber","teal"][n%3], cls:"cupcard", attr:`data-cup="${cup.key}"`,
+      art:`<span class="sg-emoji">${cup.icon}</span>`, name:cup.name, meta:cup.blurb, more:`<span class="sg-four">${thumbs}</span>`});
   };
   el.innerHTML=`<div class="sheet tspicker">
-    <h1>OVERWOUND <span>· choose your cup</span></h1>
-    <div class="tag">Every cup is four races. Most points at the end takes the trophy.</div>
-    
-    <div class="tracklist">${CUPS.map(card).join("")}</div>
-    <div class="btnrow" style="margin-top:14px"><button class="act secondary" id="cupback">◂ Back</button></div>
+    <h1>Choose your cup</h1>
+    <div class="tag">Four races each. Most points at the end takes the trophy.</div>
+    <div class="signs three">${CUPS.map(card).join("")}</div>
+    <div class="btnrow"><button class="act secondary" id="cupback">◂ Back</button></div>
   </div>`;
   $("#cupback").onclick=()=>{ el.style.display="none"; showModeSelect(); };
   el.querySelectorAll(".cupcard").forEach(b=>{
@@ -1341,34 +1340,27 @@ function showCupBuilder(cup){
     : Array.from({length:CUP_RACES}, ()=>null);
   const locked = slots.filter(Boolean);
   const draw=()=>{
-    const rail = slots.map((k,i)=>
-      `<div class="${k?"set":""}">R${i+1}${k?" · "+trackName(k):""}</div>`).join("");
+    const rail = slots.map((k,i)=>`<i class="${k?"":"empty"}">${k?trackThumb(TRACKS[k]):""}<b>${i+1}</b></i>`).join("");
     const cards = Object.values(TRACKS).map(t=>{
       const i = slots.indexOf(t.key);
       const isLocked = locked.includes(t.key);
-      return `<button class="trackcard pick ${i>=0?"on":""} ${isLocked?"locked":""}" data-key="${t.key}">
-        <div class="pickbadge">${i>=0?"R"+(i+1):"+"}</div>
-        <div class="tc-art">${trackThumb(t)}</div>
-        <div class="tc-body">
-          <div class="tc-name">${t.name}</div>
-          <div class="tc-meta">${t.spaces} spaces · ${t.corners.length} corners${isLocked?" · locked in":""}</div>
-        </div>
-      </button>`;
+      return tinSign({paint:trackPaint(t.key), cls:`pick ${i>=0?"on":""} ${isLocked?"locked":""}`, attr:`data-key="${t.key}"`,
+        art:trackThumb(t), name:t.name, meta:`${t.spaces} spaces · ${t.corners.length} corners${isLocked?" · locked in":""}`,
+        badge:`<span class="pickbadge">${i>=0?i+1:"+"}</span>`});
     }).join("");
     el.innerHTML=`<div class="sheet tspicker">
-      <h1>OVERWOUND <span>· ${cup.name.toLowerCase()}</span></h1>
+      <h1>${cup.name}</h1>
       <div class="tag">${missing.length
         ? `${missing.map(trackName).join(" & ")} is not laid yet. Pick another to complete the cup.`
-        : "Tap four tracks. You race them in the order you tap them."}</div>
-      <div class="cuprail">${rail}</div>
-      <div class="tracklist" style="margin-top:12px">${cards}</div>
+        : "Tap four tracks, in the order you want to race them. Tap one again to drop it."}</div>
+      <div class="sg-four rail">${rail}</div>
+      <div class="signs four">${cards}</div>
       <div class="btnrow" style="margin-top:16px">
-        <button class="act" id="cupgo" ${slots.every(Boolean)?"":"disabled style=\"opacity:.45\""}>Cup ▸</button>
         <button class="act secondary" id="cupbld-back">◂ Back</button>
+        <button class="act" id="cupgo" ${slots.every(Boolean)?"":"disabled"}>Next ▸</button>
       </div>
-      <div class="phase-hint" style="margin-top:12px">Tap a chosen track again to drop it.</div>
     </div>`;
-    el.querySelectorAll(".trackcard.pick").forEach(b=>{
+    el.querySelectorAll(".sg.pick").forEach(b=>{
       b.onclick=()=>{
         const k=b.dataset.key;
         if(locked.includes(k)) return;                        // fixed rounds can't be dropped
@@ -1409,8 +1401,8 @@ function showChampSetup(){
   };
   const sel = (a,b) => a===b ? ' class="sel"' : '';
   el.innerHTML=`<div class="sheet rules">
-    <h1>OVERWOUND <span>· cup rules</span></h1>
-    <div class="tag">${cup.name} — ${cup.order.map(trackName).join(" → ")}. Most points at the end takes the trophy.</div>
+    <h1>Cup rules</h1>
+    <div class="tag">${cup.name}. Four races, and most points at the end takes the trophy.</div>
     <div class="racerules">
     <div class="optgroup"><div class="olbl">Other toys, up to 7</div>
       <div class="seg" id="segbots" style="gap:5px">
@@ -1436,8 +1428,8 @@ function showChampSetup(){
       <div class="seg" id="segweather">
         <button data-v="on"${sel("on",D.weather)}>Something new each race</button><button data-v="off"${sel("off",D.weather)}>All quiet</button>
       </div></div>
-    <div class="btnrow"><button class="act" id="champstart">Pick your car ▸</button></div>
-    <div class="btnrow" style="margin-top:8px"><button class="act secondary" id="champback">◂ Change cup</button></div>
+    </div>
+    <div class="btnrow"><button class="act secondary" id="champback">◂ Back</button><button class="act" id="champstart">Pick your car</button></div>
   </div>`;
   for(const seg of ["segbots","seglaps","segai","segdiff","segupglvl","segweather"]){
     $("#"+seg).addEventListener("click",e=>{
@@ -1487,12 +1479,13 @@ function showChampSummary(){
     const t=TRACKS[k];
     return `<div class="standrow"><div class="p">R${i+1}</div>
       <div>${trackName(k)}</div>
-      <div style="margin-left:auto;color:var(--cream-dim);font-size:12px">${t?`${t.spaces} spaces · ${t.corners.length} corners`:""}</div>
+      <div style="margin-left:auto;color:var(--cream-dim);font-size:13px;white-space:nowrap">${t?`${t.corners.length} corners`:""}</div>
     </div>`;
   }).join("");
-  el.innerHTML=`<div class="sheet">
-    <h1>OVERWOUND <span>· ${esc(cup.name.toLowerCase())}</span></h1>
+  el.innerHTML=`<div class="sheet rules">
+    <h1>${esc(cup.name)}</h1>
     <div class="tag">Four races, one trophy. Most points at the end takes it.</div>
+    <div class="racerules">
     <div class="optgroup"><div class="olbl">The races</div>${rounds}</div>
     <div class="optgroup"><div class="olbl">Your car. It keeps its parts all cup</div>
       <div class="deckcard" style="padding:12px">
@@ -1511,9 +1504,9 @@ function showChampSummary(){
       ${summaryRow("The room", ch.weatherOn ? "🎲 Something new each race" : "All quiet")}
       ${summaryRow("Points", CHAMP_POINTS.slice(0,6).join(" / ")+" …")}
     </div>
-    <div class="btnrow" style="margin-top:14px"><button class="act" id="csGo">Start the cup ▸</button></div>
-    <div class="btnrow" style="margin-top:8px"><button class="act secondary" id="csCar">◂ Change car</button></div>
-    <div class="btnrow" style="margin-top:8px"><button class="act secondary" id="csRules">◂ Change rules</button></div>
+    </div>
+    <div class="btnrow"><button class="act" id="csGo">Start the cup ▸</button></div>
+    <div class="btnrow"><button class="act secondary" id="csCar">Change car</button><button class="act secondary" id="csRules">Change rules</button></div>
   </div>`;
   $("#csCar").onclick   = ()=>showDeckSelect(showChampSummary, showChampSetup);
   $("#csRules").onclick = ()=>showChampSetup();
@@ -1697,11 +1690,11 @@ function champRaceOver(order){
   const el=$("#setup"); el.style.display="flex"; el.onclick=null;
   if(isFinale){
     const champ=standings[0];
-    el.innerHTML=`<div class="sheet">
-      <h2>${champ.isBot?"Cup over":"🏆 CHAMPION!"}</h2>
-      <div class="tag">${champ.isBot?`${champ.name} wins the ${ch.cupName||"championship"}`:`You win the ${ch.cupName||"championship"}!`} · after ${ch.order.length} races</div>
-      <div class="olbl" style="margin:10px 0 2px">Final standings</div>
-      ${tableRows}
+    el.innerHTML=`<div class="sheet rules">
+      ${champ.isBot?"":`<img class="wincup" src="assets/title/icon-cup.webp" alt="">`}<h2>${champ.isBot?"Cup over":"Champion!"}</h2>
+      <div class="tag">${champ.isBot?`${champ.name} takes the trophy`:"You take the trophy"} · ${ch.cupName||"Toybox Cup"}</div>
+      <div class="racerules"><div class="olbl">Final standings</div>
+      <div class="board">${tableRows}</div></div>
       <div class="btnrow" style="margin-top:18px">
         ${replayBtnHTML()}
         <button class="act" id="champNew">New cup</button>
@@ -1711,18 +1704,19 @@ function champRaceOver(order){
     $("#champNew").onclick=()=>{ el.style.display="none"; showCupSelect(); };
     $("#champMenu").onclick=()=>{ el.style.display="none"; showModeSelect(); };
   } else {
-    el.innerHTML=`<div class="sheet">
+    el.innerHTML=`<div class="sheet rules">
       <h2>Race ${ch.raceIdx+1} of ${ch.order.length}</h2>
       <div class="tag">${ch.cupName||"Toybox Cup"} · ${TRACK.name}</div>
-      ${raceRows}
-      <div class="olbl" style="margin:12px 0 2px">Toybox Cup standings</div>
-      ${tableRows}
+      <div class="racerules"><div class="board">${raceRows}</div>
+      <div class="olbl">Toybox Cup standings</div>
+      <div class="board">${tableRows}</div>
       ${(()=>{ const ne=EVENT_CARDS.find(e=>e.key===ch.eventOrder[(ch.raceIdx+1)%ch.eventOrder.length]);
-        return ne?`<div class="olbl" style="margin:12px 0 2px">Next race</div>
-        <div class="phase-hint" style="margin:0">📋 <b>${esc(ne.name)}</b> — ${esc(ne.text)} <span style="color:#557299">(${ne.sponsor} Gift card${ne.sponsor===1?"":"s"} dealt${ne.press&&ne.press.length?", crowd at corner "+ne.press.map(i=>i+1).join(" & "):""})</span></div>`:""; })()}
+        return ne?`<div class="olbl">Next race</div>
+        <div class="board phase-hint" style="margin:0">📋 <b>${esc(ne.name)}</b> — ${esc(ne.text)} <span>(${ne.sponsor} Gift card${ne.sponsor===1?"":"s"} dealt${ne.press&&ne.press.length?", crowd at corner "+ne.press.map(i=>i+1).join(" & "):""})</span></div>`:""; })()}
+      </div>
       <div class="btnrow" style="margin-top:16px">
         ${replayBtnHTML()}
-        <button class="act" id="champNext">Next race — ${trackName(ch.order[ch.raceIdx+1])} ▸</button>
+        <button class="act" id="champNext">Next race: ${trackName(ch.order[ch.raceIdx+1])}</button>
       </div></div>`;
     wireReplayBtn();
     $("#champNext").onclick=()=>{
@@ -1893,7 +1887,7 @@ function showDeckSelect(next, back){
   el.innerHTML=`<div class="sheet carsel">
     <div class="cs-top">
       <div class="cs-titles">
-        <h1 class="cs-h1">Car select</h1>
+        <h1 class="cs-h1">Choose your car</h1>
         <div class="cs-rule"></div>
         <div class="cs-where">${esc(where)}</div>
       </div>
@@ -2014,29 +2008,18 @@ function trackBrief(t){
 function showTrackSelect(){
   const el = $("#setup");
   el.onclick=null; el.style.display="flex"; el.scrollTop=0;   // always open on the first card
-  const card = (t)=>{
-    const ch = chicaneCount(t);
-    return `
-    <button class="trackcard" data-key="${t.key}">
-      <div class="tc-art">${trackThumb(t)}</div>
-      <div class="tc-body">
-        <div class="tc-name">${t.name}</div>
-        <div class="tc-meta">${t.spaces} spaces · ${t.corners.length} corners${ch?` · ${ch} chicane${ch>1?"s":""}`:""} · ${t.subtitle}</div>
-      </div>
-      <div class="tc-go">Brief ▸</div>
-    </button>`;
-  };
+  const card = t => tinSign({paint:trackPaint(t.key), attr:`data-key="${t.key}"`, art:trackThumb(t), name:t.name,
+    meta:`${t.spaces} spaces · ${t.corners.length} corners`});
   el.innerHTML = `
     <div class="sheet tspicker">
-      <h1>OVERWOUND <span>· choose your track</span></h1>
-      <div class="tag">${Object.keys(TRACKS).length} tracks, laid out in the rooms of the shop. Tap one to read about it.</div>
-      <div class="tracklist">
+      <h1>Choose your track</h1>
+      <div class="signs four">
         ${Object.values(TRACKS).map(card).join("")}
       </div>
-      <div class="btnrow" style="margin-top:14px"><button class="act secondary" id="tsback">◂ Back</button></div>
+      <div class="btnrow"><button class="act secondary" id="tsback">◂ Back</button></div>
     </div>`;
   $("#tsback").onclick = ()=>{ closeTrackModal(); el.style.display="none"; showModeSelect(); };
-  el.querySelectorAll(".trackcard").forEach(b=>{
+  el.querySelectorAll(".sg").forEach(b=>{
     b.onclick = ()=> openTrackModal(b.dataset.key);
   });
 }
@@ -2061,6 +2044,7 @@ function openTrackModal(key){
     + (tightest!==null?` · tightest limit ${tightest}`:"")
     + ` · full race ${t.defaultLaps} lap${t.defaultLaps>1?"s":""}`;
   $("#tmBrief").textContent   = trackBrief(t);
+  m.querySelector(".sheet").className="sheet "+trackPaint(key);
   m.style.display="flex";
 
   const go = ()=>{
@@ -2099,8 +2083,8 @@ function showHotseatSetup(){
     if(st.laps!==1) st.laps = gpLaps();     // GP distance follows whichever circuit is loaded
     const takenBy = i => st.players.slice(0,st.count).findIndex((p,j)=>j!==i && p.color===st.players[i].color);
     el.innerHTML=`<div class="sheet rules">
-      <h1>OVERWOUND <span>· pass &amp; play — ${TRACK.name}</span></h1>
-      <div class="tag">2 to 4 drivers on this screen. Put your names in and pick a colour each. The game says when to pass it on.</div>
+      <h1>Pass &amp; Play</h1>
+      <div class="tag">${TRACK.name}. 2 to 4 drivers on this screen. Put your names in and pick a colour each. The game says when to pass it on.</div>
       <div class="racerules">
       <div class="optgroup"><div class="olbl">Drivers</div>
         <div class="seg" id="hscount">${[2,3,4].map(v=>`<button data-v="${v}"${v===st.count?' class="sel"':''}>${v}</button>`).join("")}</div></div>
@@ -2122,14 +2106,14 @@ function showHotseatSetup(){
           <button data-v="random"${st.garage==="random"?' class="sel"':''}>Lucky dip: 3 parts</button>
         </div></div>
       <div class="optgroup"><div class="olbl">What is happening in the room</div>
-        <select id="hsweather" style="width:100%;padding:11px 10px;border-radius:8px;border:2px solid #304e76;background:#0d1827;color:var(--cream);font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.5px">
+        <select id="hsweather" class="tinfield">
           <option value="none"${st.weather==="none"?" selected":""}>🌙 All quiet</option>
           <option value="random"${st.weather==="random"?" selected":""}>🎲 Surprise me</option>
           ${Object.keys(WEATHER_TYPES).filter(k=>k!=="none").map(k=>`<option value="${k}"${st.weather===k?" selected":""}>${WEATHER_TYPES[k].icon} ${WEATHER_TYPES[k].name}</option>`).join("")}
         </select></div>
-      <div class="btnrow"><button class="act" id="hsstart">Start the race</button></div>
-      <div class="btnrow" style="margin-top:8px"><button class="act secondary" id="hsback">◂ Change track</button></div>
-      <div class="phase-hint" style="margin-top:14px">Everyone picks gears and cards first, then drives in track order. Your cards stay hidden while you pass the screen on.</div>
+      <div class="phase-hint">Everyone picks gears and cards first, then drives in track order. Your cards stay hidden while you pass the screen on.</div>
+      </div>
+      <div class="btnrow"><button class="act secondary" id="hsback">◂ Back</button><button class="act" id="hsstart">Start the race</button></div>
     </div>`;
     // player rows: name input + colour swatches
     const wrap=el.querySelector("#hsplayers");
@@ -2137,8 +2121,7 @@ function showHotseatSetup(){
       const row=document.createElement("div");
       row.className="optgroup";
       row.innerHTML=`<div class="olbl">Driver ${i+1} — No. ${HOTSEAT_NUMS[i]}</div>
-        <input class="hsname" data-i="${i}" maxlength="14" placeholder="Player ${i+1}" value="${esc(st.players[i].name)}"
-          style="width:100%;padding:10px;border-radius:8px;border:2px solid #304e76;background:#0d1827;color:var(--cream);font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.5px">
+        <input class="hsname tinfield" data-i="${i}" maxlength="14" placeholder="Player ${i+1}" value="${esc(st.players[i].name)}">
         <div class="seg" style="margin-top:7px;gap:6px">${HOTSEAT_COLORS.map(cl=>{
           const mine = st.players[i].color===cl.hex;
           const taken = st.players.slice(0,st.count).some((p,j)=>j!==i && p.color===cl.hex);
@@ -2146,7 +2129,7 @@ function showHotseatSetup(){
             style="min-width:40px;background:${cl.hex};border:3px solid ${mine?"#fff":"rgba(0,0,0,.55)"};height:34px;border-radius:8px;${taken?"opacity:.22":""}${mine?";box-shadow:0 0 10px "+cl.hex:""}"></button>`;
         }).join("")}</div>
         <div class="seg" style="margin-top:7px;gap:5px;flex-wrap:wrap">${VEHICLE_CLASSES.map(cl=>`
-          <button class="hscls" data-i="${i}" data-k="${cl.key}"${st.players[i].cls===cl.key?' style="border-color:#fff"':''}>${cl.icon} ${cl.name}</button>`).join("")}</div>
+          <button class="hscls${st.players[i].cls===cl.key?' sel':''}" data-i="${i}" data-k="${cl.key}">${cl.icon} ${cl.name}</button>`).join("")}</div>
         <div class="phase-hint hsclsblurb" data-i="${i}" style="margin:6px 0 0;min-height:14px">${classByKey(st.players[i].cls).blurb}</div>`;
       wrap.appendChild(row);
     }
@@ -2233,7 +2216,7 @@ function showSetup(){
   const sel = (a,b) => a===b ? ' class="sel"' : '';
   el.innerHTML = `
     <div class="sheet rules">
-      <h1>OVERWOUND <span>· the race</span></h1>
+      <h1>Set up the race</h1>
       <div class="tag">${TRACK.name} — ${TRACK.tagline}</div>
     <div class="racerules">
       <div class="optgroup"><div class="olbl">Who is racing</div>
@@ -2262,16 +2245,15 @@ function showSetup(){
           <button data-v="reg"${sel("reg",D.upglvl)}>Everyday</button><button data-v="all"${sel("all",D.upglvl)}>Everyday and fancy</button>
         </div></div>
       <div class="optgroup"><div class="olbl">What is happening in the room</div>
-        <select id="selweather" style="width:100%;padding:11px 10px;border-radius:8px;border:2px solid #304e76;background:#0d1827;color:var(--cream);font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.5px">
+        <select id="selweather" class="tinfield">
           <option value="none"${D.weather==="none"?" selected":""}>🌙 All quiet</option>
           <option value="random"${D.weather==="random"?" selected":""}>🎲 Surprise me</option>
           ${Object.keys(WEATHER_TYPES).filter(k=>k!=="random").map(k=>`<option value="${k}"${D.weather===k?" selected":""}>${WEATHER_TYPES[k].icon} ${WEATHER_TYPES[k].name}</option>`).join("")}
         </select>
         <div id="weatherblurb" class="phase-hint" style="margin:8px 0 0;min-height:16px"></div>
       </div>
-      <div class="btnrow"><button class="act" id="startbtn">Pick your car ▸</button></div>
-      <div class="btnrow" style="margin-top:8px"><button class="act secondary" id="changetrack">◂ Change track</button></div>
-      <div class="phase-hint" style="margin-top:14px">Set the race up here, then choose your car. You can check it all before the off.</div>
+    </div>
+      <div class="btnrow"><button class="act secondary" id="changetrack">◂ Back</button><button class="act" id="startbtn">Pick your car</button></div>
     </div>`;
   $("#changetrack").onclick = ()=>{ el.style.display="none"; showTrackSelect(); };
   for(const seg of ["seglaps","segdiff","seggarage","segupglvl"]){
@@ -2316,8 +2298,7 @@ function showSetup(){
    Last stop before the loading screen: circuit, car and every rule on one card,
    so nothing is a surprise once the lights go out. */
 function summaryRow(k, v){
-  return `<div class="standrow"><div style="color:var(--cream-dim);font-size:11px;letter-spacing:1.6px;text-transform:uppercase;min-width:112px">${k}</div>
-    <div style="margin-left:auto;font-weight:800;text-align:right">${v}</div></div>`;
+  return `<div class="standrow sumrow"><div>${k}</div><div>${v}</div></div>`;
 }
 const DIFF_NAMES = ["Sleepy","New in Box","Well Oiled","Overwound"];
 function weatherLabel(){
@@ -2338,17 +2319,12 @@ function showRaceSummary(){
   const carArt = DECK_ART[c.key]==="ok"
     ? `<img src="${c.art}" alt="${esc(c.name)}">`
     : classCarSVG(c.key);
-  el.innerHTML=`<div class="sheet">
-    <h1>OVERWOUND <span>· ready?</span></h1>
+  el.innerHTML=`<div class="sheet rules">
+    <h1>Ready?</h1>
     <div class="tag">Check it over, then wind it up.</div>
+    <div class="racerules">
     <div class="optgroup"><div class="olbl">Track</div>
-      <div class="trackcard" style="cursor:default">
-        <div class="tc-art">${trackThumb(TRACK)}</div>
-        <div class="tc-body">
-          <div class="tc-name">${TRACK.name}</div>
-          <div class="tc-meta">${TRACK.spaces} spaces · ${TRACK.corners.length} corners · ${G.laps} lap${G.laps>1?"s":""}</div>
-        </div>
-      </div>
+      ${tinSign({still:true, paint:trackPaint(TRACK.key), art:trackThumb(TRACK), name:TRACK.name, meta:`${TRACK.corners.length} corners · ${G.laps} lap${G.laps>1?"s":""}`})}
     </div>
     <div class="optgroup"><div class="olbl">Your car</div>
       <div class="deckcard" style="padding:12px">
@@ -2366,9 +2342,9 @@ function showRaceSummary(){
       ${summaryRow("Toolbox", garageLabel())}
       ${summaryRow("The room", weatherLabel())}
     </div>
-    <div class="btnrow" style="margin-top:14px"><button class="act" id="sumGo">Wind it up ▸</button></div>
-    <div class="btnrow" style="margin-top:8px"><button class="act secondary" id="sumCar">◂ Change car</button></div>
-    <div class="btnrow" style="margin-top:8px"><button class="act secondary" id="sumRules">◂ Change rules</button></div>
+    </div>
+    <div class="btnrow"><button class="act" id="sumGo">Wind it up ▸</button></div>
+    <div class="btnrow"><button class="act secondary" id="sumCar">Change car</button><button class="act secondary" id="sumRules">Change rules</button></div>
   </div>`;
   $("#sumCar").onclick   = ()=>showDeckSelect(showRaceSummary, showSetup);
   $("#sumRules").onclick = ()=>showSetup();
@@ -2565,7 +2541,7 @@ function renderDraft(order, idx, market, round, rounds, champ, onPick){
   const whose = p ? (p.isBot ? `${p.name} is picking…` : "Your pick") : "";
   const yourCards = (you._draft||[]).map(id=>upgradeById(id));
   el.innerHTML = `<div class="sheet">
-    <h1>OVERWOUND <span>· the toolbox</span></h1>
+    <h1>The toolbox</h1>
     <div class="tag">${title} · ${market.length} to choose from</div>
     <div class="olbl" style="margin:6px 0 2px">${whose}</div>
     <div class="draftmkt" id="mkt"></div>
@@ -2592,7 +2568,7 @@ function offerChampSwap(p, pool, done){
   let pickHeld=null, pickPool=null;
   const draw=()=>{
     el.innerHTML=`<div class="sheet">
-      <h1>OVERWOUND <span>· last-place swap</span></h1>
+      <h1>Last-place swap</h1>
       <div class="tag">You start at the back, so you may swap one of your parts for one nobody wanted.</div>
       <div class="olbl" style="margin:6px 0 2px">Your Parts — tap one to give up</div>
       <div class="draftmkt" id="held"></div>
@@ -2685,37 +2661,36 @@ function applyAudioPrefs(){
 }
 
 /* Settings sheet. `back` is the screen to return to (in-race menu or title). */
-function openSettings(back){
-  back = back || showModeSelect;
-  const el=$("#setup"); el.style.display="flex"; el.scrollTop=0;
+function volumeRows(){
   const row=(id,label,vol,muted)=>`
     <div class="setrow">
       <div class="setrow-top">
-        <span class="setlbl">${label}</span>
+        <label class="setlbl" for="${id}Vol">${label}</label>
+        <span class="setval" id="${id}Val">${muted?"Off":vol+"%"}</span>
         <label class="mutebox"><input type="checkbox" id="${id}Mute" ${muted?"checked":""}> Mute</label>
       </div>
-      <div class="setrow-bar">
-        <input type="range" class="volbar" min="0" max="100" step="1" value="${vol}" id="${id}Vol" ${muted?"disabled":""}>
-        <span class="setval" id="${id}Val">${muted?"Muted":vol+"%"}</span>
-      </div>
+      <input type="range" class="keybar ${id}" min="0" max="100" step="1" value="${vol}" id="${id}Vol" style="--v:${vol}%" ${muted?"disabled":""}>
     </div>`;
-  el.innerHTML=`<div class="sheet">
-    <h2>⚙ Settings</h2>
-    <div class="tag">Audio</div>
-    ${row("music","🎵 Music", audioPrefs.musicVol, audioPrefs.musicMuted)}
-    ${row("sfx","🔊 Sound effects", audioPrefs.sfxVol, audioPrefs.sfxMuted)}
-    <div class="phase-hint" style="margin-top:12px">Changes save on this device and apply straight away.</div>
-    <div class="btnrow" style="margin-top:12px">
-      <button class="act" id="setBack">Done</button>
-    </div>
-  </div>`;
-  const wire=(id)=>{
+  return row("music","Music", audioPrefs.musicVol, audioPrefs.musicMuted)+row("sfx","Sounds", audioPrefs.sfxVol, audioPrefs.sfxMuted);
+}
+function wireVolume(){
+  for(const id of ["music","sfx"]){
     const vol=$("#"+id+"Vol"), mute=$("#"+id+"Mute"), val=$("#"+id+"Val");
-    const paint=()=>{ val.textContent = mute.checked ? "Muted" : vol.value+"%"; vol.disabled=mute.checked; };
+    const paint=()=>{ val.textContent = mute.checked ? "Off" : vol.value+"%"; vol.disabled=mute.checked; vol.style.setProperty("--v",vol.value+"%"); };
     vol.oninput  =()=>{ audioPrefs[id+"Vol"]  = +vol.value;   paint(); applyAudioPrefs(); };
     mute.onchange=()=>{ audioPrefs[id+"Muted"] = mute.checked; paint(); applyAudioPrefs(); };
-  };
-  wire("music"); wire("sfx");
+  }
+}
+function openSettings(back){
+  back = back || showModeSelect;
+  const el=$("#setup"); el.style.display="flex"; el.scrollTop=0;
+  el.innerHTML=`<div class="sheet">
+    <h2>Settings</h2>
+    ${volumeRows()}
+    <div class="phase-hint">Saved on this device.</div>
+    <div class="btnrow"><button class="act" id="setBack">Done</button></div>
+  </div>`;
+  wireVolume();
   const done=()=>back();
   $("#setBack").onclick=done;
   el.onclick=e=>{ if(e.target===el) done(); };
@@ -2723,35 +2698,35 @@ function openSettings(back){
 
 /* ---------------- in-race menu (accessible any time from the ☰ button) */
 function openMenu(){
-  const el=$("#setup"); el.style.display="flex";
+  const el=$("#setup"); el.style.display="flex"; el.scrollTop=0;
   el.innerHTML=`<div class="sheet">
-    <h2>Menu</h2>
+    <h2>Paused</h2>
     <div class="tag">${TRACK.name} · Round ${G.round}</div>
-    <div class="btnrow" style="flex-direction:column;align-items:stretch">
-      <button class="act" id="mResume">Resume race</button>
-      <button class="act secondary" id="mSettings">⚙ Settings</button>
-      <button class="act secondary" id="mRestart">↻ Restart race — same setup</button>
-      <button class="act secondary" id="mNew">New game — change setup</button>
+    <div class="btnrow tall"><button class="act" id="mResume">Keep racing</button></div>
+    ${volumeRows()}
+    <div class="btnrow tall">
+      <button class="act secondary" id="mRestart">↻ Start again</button>
+      <button class="act secondary" id="mHow">How to play</button>
+      <button class="act secondary" id="mNew">Leave the race</button>
     </div>
-    <div class="phase-hint" style="margin-top:12px">Restart keeps the same toys, laps and room, and deals new cards. New game lets you change them.</div>
   </div>`;
+  wireVolume();
   $("#mResume").onclick=closeMenu;
-  $("#mSettings").onclick=()=>openSettings(openMenu);
-  $("#mRestart").onclick=()=>menuConfirm("Restart this race?",
-    "Same toys, laps and room. New cards, fresh springs, and everyone back at the start.","↻ Restart",restartRace);
-  $("#mNew").onclick=()=>menuConfirm("Start a new game?",
-    "Go back and change the toys, the laps or the room.","New game",newGame);
+  $("#mHow").onclick=()=>showHowTo(openMenu);
+  $("#mRestart").onclick=()=>menuConfirm("Start this race again?",
+    "Same toys, laps and room. New cards, fresh springs, and everyone back at the start.","↻ Start again",restartRace);
+  $("#mNew").onclick=()=>menuConfirm("Leave this race?",
+    "You go back to the menu. This race is not kept.","Leave",newGame);
   el.onclick=e=>{ if(e.target===el) closeMenu(); };   // tap backdrop = resume
 }
 function menuConfirm(title, body, yes, onYes){
   const el=$("#setup");
   el.innerHTML=`<div class="sheet">
     <h2>${title}</h2>
-    <div class="tag">Confirm</div>
-    <div class="phase-hint" style="margin:0 0 16px;font-size:13px;min-height:0">${body}</div>
+    <div class="tag">${body}</div>
     <div class="btnrow">
-      <button class="act hot" id="mYes">${yes}</button>
       <button class="act secondary" id="mBack">Cancel</button>
+      <button class="act hot" id="mYes">${yes}</button>
     </div>
   </div>`;
   $("#mYes").onclick=onYes;
@@ -4168,14 +4143,15 @@ function raceOver(){
     ? `${TRACK.name} · ${G.laps} lap${G.laps>1?"s":""} · pass &amp; play`
     : `${TRACK.name} · ${G.laps} lap${G.laps>1?"s":""} · you finished P${youP}`;
   const el=$("#setup"); el.style.display="flex";
-  el.innerHTML=`<div class="sheet">
-    <h2>${h2}</h2>
+  el.innerHTML=`<div class="sheet rules">
+    ${/^🏆/.test(h2)?`<img class="wincup" src="assets/title/icon-cup.webp" alt="">`:""}
+    <h2>${h2.replace("🏆 ","")}</h2>
     <div class="tag">${tag}</div>
-    ${rows}
+    <div class="racerules"><div class="board">${rows}</div></div>
     <div class="btnrow" style="margin-top:18px">
       ${replayBtnHTML()}
-      <button class="act" id="goAgain">↻ Race again — same setup</button>
-      <button class="act secondary" id="goNew">New game — change setup</button>
+      <button class="act" id="goAgain">Race again</button>
+      <button class="act secondary" id="goNew">Main menu</button>
     </div>
   </div>`;
   wireReplayBtn();

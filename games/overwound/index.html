@@ -8,6 +8,7 @@
 <title>Overwound</title>
 <link rel="stylesheet" href="css/game.css">
 <link rel="stylesheet" href="css/toys.css">
+<link rel="stylesheet" href="css/signs.css">
 
 <!-- The game on one screen: one player, or a few passing it round. Open this
      file and it plays. Forked from the HEAT fan game (../heat, Apache 2.0);
@@ -15,12 +16,10 @@
 </head>
 <body>
 
-<div id="stage" role="button" tabindex="0" aria-label="Start">
-  <div id="title">
-    <div class="over">Over</div><div class="wound">wound</div>
-    <p>Clockwork racing after closing time</p>
-    <div id="start">Turn the key</div>
-  </div>
+<div id="stage" role="button" tabindex="0" aria-label="Overwound. Turn the key to start">
+  <div class="shop"><b><i class="ts-car"></i><i class="ts-key"></i></b></div>
+  <div class="ts-logo"><img src="assets/title/logo.webp" alt="Overwound"><i></i></div>
+  <div class="ts-foot"><p>Clockwork racing after closing time</p><div id="start">Turn the key</div></div>
 </div>
 
 <!-- ===== before each race ===== -->
@@ -40,7 +39,7 @@
 <div id="topbar">
   <div class="badge">17</div>
   <div class="hdrtext">
-    <h1>OVERWOUND <span style="color:var(--purple-glow)">·</span> </h1>
+    <h1>OVERWOUND <span style="color:var(--purple-glow)">·</span> The Shop Floor</h1>
     <div class="subrow">
       <div class="sub" id="roundlbl">Wind it up</div>
       <div id="wchip" hidden></div>

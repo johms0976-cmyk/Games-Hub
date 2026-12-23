@@ -65,17 +65,52 @@ button.act.hot{background:linear-gradient(180deg,#e2603f,#a5301a);border-color:#
 .tm-meta{text-transform:none;letter-spacing:.2px;font:600 13px/1.4 system-ui,sans-serif}
 @media (max-width:480px){.trackcard .tc-go{display:none}.tc-icon.tc-art{width:62px;height:62px}.trackcard .tc-body{padding-right:4px}}
 
-/* ---------- title ---------- */
-#stage{position:fixed;inset:0;z-index:310;cursor:pointer;overflow:hidden;background:#0b1420 url("../assets/boards/bedroom.webp") 50% 60%/cover;
-  display:flex;align-items:center;justify-content:center;transition:opacity .65s ease}
-#stage::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 46%,rgba(8,14,26,.72),rgba(8,14,26,.25) 70%,rgba(8,14,26,.7))}
+/* ---------- title ----------
+   Three layers in one frame (bakery/title.py): the shop, the car with its shadow, and the key, which is a strip of 8 frames.
+   The boxes below are printed by bakery/title_pack.py. js/intro.js adds .wind, .off and .hide, in that order. */
+#stage{position:fixed;inset:0;z-index:310;cursor:pointer;overflow:hidden;background:#241f86;transition:opacity .4s ease;user-select:none;-webkit-tap-highlight-color:transparent;outline:0}
 #stage.hide{opacity:0;pointer-events:none}
-#title{position:relative;text-align:center;color:#fff4dd;text-shadow:0 4px 0 #1b1410,0 10px 26px rgba(0,0,0,.6)}
-#title .over,#title .wound{font-family:var(--disp);font-weight:800;line-height:.86;font-size:clamp(64px,17vw,170px);letter-spacing:-.02em}
-#title .wound{color:#f5c451}
-#title p{margin:20px 0 26px;font:600 clamp(14px,3.6vw,20px)/1.3 system-ui,sans-serif;text-shadow:0 2px 8px #000}
-#start{display:inline-block;padding:15px 30px;border-radius:99px;border:3px solid #d9a53c;background:linear-gradient(180deg,#e2603f,#a5301a);
-  font-weight:800;font-size:20px;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:0 5px 0 #4d160b,0 14px 30px rgba(0,0,0,.45)}
+#stage .shop{position:absolute;left:50%;bottom:0;width:max(100vw,177.78vh);aspect-ratio:16/9;transform:translateX(-50%);background:url("../assets/title/wide.webp") 0 0/100% 100%}
+#stage .shop i{position:absolute;background-repeat:no-repeat}
+#stage .ts-car{left:37.656%;top:51.481%;width:36.719%;height:48.519%;background-image:url("../assets/title/wide-car.webp");background-size:100% 100%}
+#stage .ts-key{left:48.385%;top:43.796%;width:18.229%;height:23.981%;background-image:url("../assets/title/wide-key.webp");background-size:800% 100%;animation:ts-key 9s steps(8) infinite}
+#stage .ts-logo{position:absolute;left:50%;top:max(3vh,env(safe-area-inset-top));width:min(88vw,74vh);transform:translateX(-50%);filter:drop-shadow(0 .8vh 1.4vh rgba(10,6,40,.55));animation:ts-in .7s cubic-bezier(.2,1.5,.4,1) both}
+#stage .ts-logo img{display:block;width:100%}
+#stage .ts-logo i{position:absolute;inset:0;background:url("../assets/title/logo.webp") 0 0/100% 100%;clip-path:circle(7.6% at 37.27% 74.23%);clip-path:circle(calc(7.4vw * .88) at 37.27% 74.23%);transform-origin:37.27% 74.23%;animation:ts-spring 9s linear infinite}
+@media (min-aspect-ratio:74/88){#stage .ts-logo i{clip-path:circle(calc(7.4vh * .74) at 37.27% 74.23%)}}
+#stage .ts-foot{position:absolute;left:0;right:0;bottom:max(3.5vh,env(safe-area-inset-bottom));text-align:center;transition:opacity .25s,transform .25s}
+#stage p{margin:0 0 1.6vh;color:#fff4dc;font:700 clamp(15px,2.3vh,24px)/1.3 "Arial Rounded MT Bold",system-ui,sans-serif;text-shadow:0 2px 0 #1b1420,0 0 12px #1b1420,0 0 5px #1b1420}
+#start{display:inline-block;padding:.62em 1.5em .66em;border-radius:99px;border:4px solid #fff4dc;background:linear-gradient(180deg,#ff6a4d,#e8352c 55%,#c41f22);color:#fff;
+  font:400 clamp(21px,3.4vh,36px)/1 "Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;text-shadow:0 2px 0 #7a1015;box-shadow:0 0 0 4px #1b1420,0 9px 0 2px #1b1420,0 16px 26px rgba(0,0,0,.5);animation:ts-beat 1.7s ease-in-out infinite}
+#stage:focus-visible #start{outline:4px solid #ffc42a;outline-offset:7px}
+#stage.wind .ts-foot{opacity:0;transform:translateY(20px)}
+#stage.wind .ts-key{animation:ts-key .3s steps(8) 4 reverse}
+#stage.wind .ts-logo i{animation-duration:.6s}
+#stage .shop b{position:absolute;inset:0;transform-origin:55% 80%}
+#stage.wind .shop b{animation:ts-shake .15s linear infinite}
+#stage.off .shop b{animation:ts-go .6s cubic-bezier(.6,-.3,.9,.6) forwards}
+#stage.off .ts-key{animation:ts-key .16s steps(8) infinite}
+@media (min-aspect-ratio:1/1){#stage p{display:none}#stage .ts-foot{bottom:max(2.6vh,env(safe-area-inset-bottom))}}
+@media (max-aspect-ratio:1/1){
+  #stage .shop{width:max(100vw,56.25vh);aspect-ratio:9/16;background-image:url("../assets/title/tall.webp")}
+  #stage .shop b{transform-origin:57% 72%}
+  #stage .ts-car{left:19.815%;top:50.104%;width:75.093%;height:27.448%;background-image:url("../assets/title/tall-car.webp")}
+  #stage .ts-key{left:40.37%;top:48.958%;width:36.019%;height:15%;background-image:url("../assets/title/tall-key.webp")}
+  #stage .ts-logo{top:max(6vh,env(safe-area-inset-top));width:min(88vw,58vh)}
+  #stage .ts-foot{bottom:max(6vh,env(safe-area-inset-bottom))}
+}
+@media (min-aspect-ratio:58/88) and (max-aspect-ratio:1/1){#stage .ts-logo i{clip-path:circle(calc(7.4vh * .58) at 37.27% 74.23%)}}
+@keyframes ts-key{from{background-position:0 0}to{background-position:114.286% 0}}
+@keyframes ts-spring{to{transform:rotate(-360deg)}}
+@keyframes ts-in{from{transform:translateX(-50%) translateY(-60%) scale(.7);opacity:0}}
+@keyframes ts-beat{0%,100%{transform:none}50%{transform:scale(1.045)}}
+@keyframes ts-shake{25%{transform:translate(-.2%,.1%) rotate(-.25deg)}75%{transform:translate(.2%,-.1%) rotate(.25deg)}}
+@keyframes ts-go{to{transform:translate(-34%,62%) scale(3.2)}}
+@media (prefers-reduced-motion:reduce){#stage *{animation:none!important}}
+/* the telly's lobby and the phone's front door */
+#setup[data-hub-lobby="1"]{background:linear-gradient(rgba(20,12,60,.35),rgba(20,12,60,.35)),url("../assets/title/still.webp") 50% 60%/cover}
+.logo-h1{display:block;font-size:0!important;line-height:0!important}
+.logo-h1 img{width:min(100%,340px);margin:0 auto;display:block}
 
 /* ---------- before a race ---------- */
 .gantry{display:flex;gap:14px}

@@ -62,6 +62,11 @@
           k.osc('square', 1150 + i * 170, t + dt, 0.18, k.filt('bandpass', 2300 + i * 200, 5, c)); k.burst(t + dt, 0.05, k.filt('bandpass', 3000, 2, c));
         });
       });
+      /* the car on the title is let go: a buzz that climbs and passes you */
+      FX.define('zoom', (t, o, k) => {
+        const g = k.out(-0.2), f = k.filt('lowpass', 1500, 1, g), s = k.osc('sawtooth', 90, t, 0.7, f);
+        k.env(g, t, 0.12, 0.26 * o.gain, 0.6); s.frequency.linearRampToValueAtTime(330, t + 0.45); s.frequency.linearRampToValueAtTime(190, t + 0.72);
+      });
       /* three clicks of the key */
       FX.define('wind', (t, o, k) => { for (let i = 0; i < 7; i++) {
         const g = k.out(0); k.env(g, t + i * 0.055, 0.001, 0.2 * o.gain, 0.03); k.burst(t + i * 0.055, 0.04, k.filt('bandpass', 1900 + i * 130, 6, g)); } });
@@ -82,6 +87,8 @@
     win() { if (phase === 'win') return; phase = 'win'; music('win'); noise('cheer'); },
     toOpening() { phase = 'opening'; music('opening'); },
     crash() { noise('tumble'); },
+    wind() { noise('wind'); },
+    letGo() { noise('zoom'); },
     ensureOpening() { if (phase === 'opening') music('opening'); return Promise.resolve(); },
     isOpeningPlaying() { return phase === 'opening' && wanted === 'opening'; },
     setMusicVolume(v) { if (on) M.setVolume(v); },
