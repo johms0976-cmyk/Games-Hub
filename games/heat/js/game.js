@@ -3070,7 +3070,7 @@ async function nextInQueue(){
     p._aheadBefore = new Set(G.players.filter(q=>q!==p && !q.finished &&
       (q.total>p.total || (q.total===p.total && q.spot<p.spot))).map(q=>q.id));
   pointTurn(p);
-  if(p.isBot){ waitingPanel(`${p.name} is driving…`); await (p.sim ? simBotTurn(p) : botTurn(p)); nextInQueue(); }
+  if(p.isBot){ waitingPanel(`${p.name} is driving…`); const field=G.players; await (p.sim ? simBotTurn(p) : botTurn(p)); if(G.players===field) nextInQueue(); }   // a race started over while they drove: this one is done
   else {
     G.activeHuman = p;
     renderGauges();
@@ -3733,6 +3733,7 @@ function playerDiscard(){
 
 /* ---- 9. Replenish */
 function playerReplenish(){
+  arm();                                     // the button that got us here is spent: on your last turn it stays on screen for half a second
   const you=curHuman();
   // Sponsorship cards are one-time use: played ones leave the game entirely
   // (they feed the Sponsorship deck's mid-race reshuffle instead).
@@ -3889,7 +3890,7 @@ async function simBotTurn(p){
 function simShift(p, prof){
   const nc = nextCornerTotal(p.total);
   const dc = nc===Infinity ? 99 : nc - p.total;
-  const lim = nc===Infinity ? 99 : limitAt(nc);
+  const lim = nc===Infinity ? 99 : limitAt(nc) + (p.limitAdj||0);   // the limit for THIS car, class cornering included
   let want;
   if(dc>12) want=4;
   else if(dc>8) want=3;
@@ -3933,7 +3934,7 @@ function simChooseCards(p, prof){
   const playable = p.hand.filter(c=>!isHeat(c));
   const g = p.gear;
   const nc = nextCornerTotal(p.total);
-  const lim = nc===Infinity ? 99 : limitAt(nc);
+  const lim = nc===Infinity ? 99 : limitAt(nc) + (p.limitAdj||0);   // the limit for THIS car, class cornering included
   const val = c => c.t==="speed" ? c.v : c.t==="up5" ? 5 : isStress(c) ? 2.5
     : isUpg(c) ? Math.max(0.5, upgExpected(c.def) - (c.def.heat && p.engine<=(c.def.heat+prof.heatFloor) ? 3 : 0) + (c.def.limit||0)*0.8)
     : 0; // stress ≈ expected flip; upgrades ≈ expected speed, discounted when the heat cost bites
@@ -4126,11 +4127,11 @@ function simDiscard(p, prof){
 /* player finished earlier: keep simulating bot rounds till race complete */
 async function runBotsOnly(){
   waitingPanel(G.hotseat?"All local drivers are home — the remaining rivals race to the flag.":"You're home — the remaining rivals race to the flag.");
-  const racers=G.players.filter(p=>!p.finished);
+  const field=G.players, racers=field.filter(p=>!p.finished);
   if(racers.length===0){ raceOver(); return; }
   racers.sort((a,b)=>b.total-a.total||a.spot-b.spot);
   G.legendRevealed=false;
-  for(const p of racers){ pointTurn(p); await (p.sim ? simBotTurn(p) : botTurn(p)); }
+  for(const p of racers){ pointTurn(p); await (p.sim ? simBotTurn(p) : botTurn(p)); if(G.players!==field) return; }
   endRound();
 }
 
@@ -4153,7 +4154,7 @@ function sortFinishOrder(){
    || (a.spot - b.spot));               // then closest to the racing line
 }
 function checkFinish(p){
-  if(!p.finished && finishedLine(p)){
+  if(!p.finished && G.players.includes(p) && finishedLine(p)){
     p.finished=true; p.finishRound=G.round;
     G.finishOrder.push(p);
     sortFinishOrder();
@@ -4166,6 +4167,7 @@ function checkFinish(p){
     renderStandings();
   }
 }
+let botsTimer=0;
 function endRound(){
   pushReplaySnap();                 // record where every car ended this round
   renderStandings();
@@ -4174,7 +4176,9 @@ function endRound(){
   if(stillRacing.length===0){ raceOver(); return; }
   if(humans().every(h=>h.finished)){
     // every local driver is home — let the remaining rivals race to the flag
-    setTimeout(()=>{ G.round++; updateRoundLabel(); runBotsOnly(); }, 500);
+    // one loop, ever: two at once throw away each other's cards until nobody can move and the race never ends
+    clearTimeout(botsTimer); const field=G.players;
+    botsTimer=setTimeout(()=>{ if(G.players!==field) return; G.round++; updateRoundLabel(); runBotsOnly(); }, 500);
     return;
   }
   startRound();
