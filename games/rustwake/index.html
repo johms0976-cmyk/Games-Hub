@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b1a24">
+<title>Rustwake</title>
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/rigs.css">
+<link rel="stylesheet" href="css/signs.css">
+
+<!-- The game on one screen: one player, or a few passing it round. Open this
+     file and it plays. Forked from the HEAT fan game (Apache 2.0) by way of ../overwound;
+     what changed is listed in ARCHITECTURE.md. -->
+</head>
+<body class="solo">
+
+<div id="stage" role="button" tabindex="0" aria-label="Rustwake. Start your engine">
+  <div class="ts-pic"><div class="ts-rig"><i class="ts-dust"></i><i class="ts-car"></i></div></div>
+  <div id="start">Start your engine</div>
+</div>
+
+<!-- ===== before each race ===== -->
+<div id="raceload">
+  <i class="rl-racer"></i>
+  <div class="rl-hull">
+    <div class="rl-track" id="rlTitle"></div>
+    <div class="rl-sub" id="rlSub"></div>
+    <div class="gantry"><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div></div>
+    <p class="load-status" id="rlStatus"></p>
+  </div>
+</div>
+
+<div id="topbar">
+  <div class="badge">17</div>
+  <div class="hdrtext">
+    <h1>RUSTWAKE <span style="color:var(--purple-glow)">·</span> Keel Harbour</h1>
+    <div class="subrow">
+      <div class="sub" id="roundlbl">Start your engine</div>
+      <div id="wchip" hidden></div>
+    </div>
+  </div>
+  <div id="standings"></div>
+  <button id="menubtn" aria-label="Menu" title="Menu">☰</button>
+</div>
+
+<div id="trackwrap">
+  <svg id="tracksvg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet"></svg>
+</div>
+
+<div id="gauges">
+  <div class="gauge"><div class="lbl">Gear</div><div class="val" id="g-gear">1</div></div>
+  <div class="gauge heatg"><div class="lbl">Engine</div><div class="val" id="g-heat">–</div></div>
+  <div class="gauge speedg"><div class="lbl">Speed</div><div class="val" id="g-speed">–</div></div>
+  <div class="gauge"><div class="lbl">Hand</div><div class="val" id="g-hand">7</div></div>
+  <div class="gauge deckg" id="g-deck-tile" title="Draw deck"><div class="lbl">Deck</div><div class="val" id="g-deck">–</div></div>
+  <div class="gauge"><div class="lbl">Position</div><div class="val" id="g-pos">–</div></div>
+</div>
+
+<!-- The panel is still built here, because it is what the phones mirror.
+     css/hub-tv.css keeps the hand off the wall. -->
+<div id="panel"></div>
+
+<div id="logwrap">
+  <button id="logtoggle" onclick="document.getElementById('logwrap').classList.toggle('open')">▸ road talk…</button>
+  <div id="logbody"></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="confirmModal" class="overlay" style="display:none">
+  <div class="sheet">
+    <h2 id="cfTitle">⚠ You might wipe out</h2>
+    <div class="tag" id="cfTag">At the corner</div>
+    <div id="cfBody" class="forecast spin cfbody"></div>
+    <div class="btnrow">
+      <button class="act hot" id="cfYes">Do it anyway</button>
+      <button class="act secondary" id="cfNo">Go back</button>
+    </div>
+  </div>
+</div>
+<div id="spinModal" class="overlay" style="display:none">
+  <div class="sheet">
+    <h2>Wipeout!</h2>
+    <div class="spinart"><img src="assets/title/icon-race.webp" alt=""></div>
+    <div class="spinsub" id="spinSub"></div>
+    <div class="btnrow"><button class="act hot" id="spinClose">Put me back</button></div>
+  </div>
+</div>
+<div id="trackModal" class="overlay" style="display:none">
+  <div class="sheet">
+    <div class="tag" id="tmEyebrow"></div>
+    <h2 id="tmName"></h2>
+    <div class="tm-art" id="tmArt"></div>
+    <div class="tm-meta" id="tmMeta"></div>
+    <div class="tm-brief" id="tmBrief"></div>
+    <div class="btnrow">
+      <button class="act secondary" id="tmCancel">Cancel</button>
+      <button class="act" id="tmNext">Next ▸</button>
+    </div>
+  </div>
+</div>
+<div id="setup" class="overlay"></div>
+
+
+<script src="shared/music.js"></script>
+<script src="shared/sound.js"></script>
+<script src="js/track-registry.js"></script>
+<script src="tracks/keelharbour.js"></script>
+<script src="tracks/lastlaugh.js"></script>
+<script src="tracks/plughole.js"></script>
+<script src="tracks/longhaul.js"></script>
+<script src="tracks/hotwater.js"></script>
+<script src="tracks/highdry.js"></script>
+<script src="tracks/keelharbour-night.js"></script>
+<script src="tracks/lastlaugh-night.js"></script>
+<script src="tracks/plughole-night.js"></script>
+<script src="tracks/longhaul-night.js"></script>
+<script src="tracks/hotwater-night.js"></script>
+<script src="tracks/highdry-night.js"></script>
+<script src="data/cups.js"></script>
+<script src="js/rigs.js"></script>
+<script src="js/seat.js"></script>
+<script src="js/game.js"></script>
+<script src="js/seat-solo.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/intro.js"></script>
+</body>
+</html>

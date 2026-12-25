@@ -1,0 +1,192 @@
+/* =====================================================================
+   RIGS: what Rustwake adds on top of the forked stylesheets, for play.
+   Loaded by all three pages (index, telly, phone). The menus are in
+   css/signs.css, which loads last.
+   ===================================================================== */
+:root{--ink:#1d1420;--paper:#ffeccb;--plate:url("../assets/cards/tex-cream.webp");--wear:url("../assets/cards/tex-wear.webp")}
+[hidden]{display:none !important}
+.sheet h1,.sheet h2,#topbar h1{letter-spacing:.6px;font-weight:400}
+.sheet .tag,.trackcard .tc-meta,.phase-hint,.cupcard .tc-rounds,.optgroup .olbl,.gauge .lbl,
+#topbar .sub,#logtoggle,#logbody{letter-spacing:.2px;text-transform:none;font-family:var(--text)}
+.sheet .tag,.trackcard .tc-meta,.cupcard .tc-rounds,.optgroup .olbl,.phase-hint{font-size:13.5px;line-height:1.4}
+.phase-title{letter-spacing:.6px;font:400 20px/1.15 var(--sten);color:var(--purple-glow)}
+.gauge{border-color:var(--ink);background:#46293a}
+.gauge .lbl,#topbar .sub{font-size:11.5px}.gauge .val{font-weight:400;font-size:21px;letter-spacing:.5px}
+#logtoggle,#logbody{font-size:13px}
+#toast{font:400 17px/1.2 var(--sten);letter-spacing:.5px;border:3px solid var(--ink);--k:#ffc02a;background:linear-gradient(90deg,transparent,var(--k) 24% 76%,transparent),var(--wear) 34% 22%/380px,var(--k);color:var(--ink)}
+#toast.hot{--k:#e2452c;color:#fff;border-color:var(--ink);text-shadow:0 2px 0 #0006}
+#topbar h1{font-size:18px;line-height:1.1}
+#topbar .badge{border-color:var(--ink);box-shadow:none;font-weight:400}
+#wchip{letter-spacing:.2px;text-transform:none;font:600 12px/1.4 var(--text)}
+#menubtn{border-color:var(--ink);box-shadow:none;background:var(--purple-glow);color:var(--ink)}
+@media (max-width:600px){#topbar .ttl{display:none}}
+.forecast{font-size:14px}.forecast .pip{font-size:inherit}
+.pilehint{font:500 13.5px/1.4 var(--text)}#enginebar .elbl{font:600 13.5px/1.2 var(--text);letter-spacing:0;text-transform:none}
+.gearopt{border:3px solid var(--ink);background:#5a3647;font-weight:400;font-size:26px}
+.gearopt small{font:600 11px/1 var(--text);letter-spacing:0}
+.gearopt.sel{--k:#ffc02a;background:linear-gradient(90deg,transparent,var(--k) 24% 76%,transparent),var(--wear) 34% 22%/380px,var(--k);color:var(--ink);border-color:var(--paper);box-shadow:0 0 0 2px var(--ink)}.gearopt.sel small{color:var(--ink)}
+.gearopt.heatcost.sel{--k:#ff6a3c;border-color:var(--paper)}
+
+/* ---------- buttons: painted plate, rust and all ---------- */
+button.act{--k:#ffb01e;background:linear-gradient(90deg,transparent,var(--k) 24% 76%,transparent),var(--wear) 34% 22%/380px,var(--k);color:var(--ink);border:3px solid var(--ink);border-radius:9px;
+  box-shadow:0 4px 0 var(--ink),inset 0 0 0 2px #fff6;letter-spacing:.5px;font:400 18px/1.1 var(--sten)}
+button.act:active{box-shadow:0 1px 0 var(--ink),inset 0 0 0 2px #fff6}
+button.act.hot{--k:#e8402c;border-color:var(--ink);color:#fff6e0;text-shadow:0 2px 0 #0007;box-shadow:0 4px 0 var(--ink),inset 0 0 0 2px #fff4}
+button.act.cool{--k:#22b8a8;border-color:var(--ink);box-shadow:0 4px 0 var(--ink),inset 0 0 0 2px #fff6}
+button.act.secondary{background:#5a3647;color:var(--paper);border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+
+/* ---------- cards: "A: painted sign" (the user's choice). The picture fills the card, the number is in the corner ---------- */
+.card{border:4px solid transparent;border-radius:8px;overflow:hidden;color:var(--paper);justify-content:flex-end;font-weight:400;
+  background:var(--art) 50% var(--at,34%)/cover no-repeat padding-box,var(--frame,var(--plate)) 50%/cover border-box,#ffeccb;box-shadow:inset 0 0 0 2px var(--ink),0 0 0 1px var(--ink),0 3px 6px rgba(0,0,0,.5)}
+.card.speed,.card.up,.card.heatc,.card.stressc,.card.garage,.card.garage.sponsor{color:var(--paper);background:var(--art) 50% var(--at,34%)/cover no-repeat padding-box,var(--frame,var(--plate)) 50%/cover border-box,#ffeccb;border-color:transparent}
+.card::before,.card::after,.card.up .cv::before,.card.sponsor::before{content:none}
+.card .cv,.card.heatc .cv,.card.stressc .cv,#panel .card .cv{position:absolute;left:5px;top:5px;font:400 34px/.8 var(--sten);color:#fff6e0;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;letter-spacing:0;white-space:nowrap}
+.card .ct{align-self:stretch;margin:0;padding:4px 1px 5px;background:var(--ink);color:var(--paper);font:400 9.6px/1.05 var(--sten);letter-spacing:.1px;text-transform:none;text-align:center;opacity:1;white-space:nowrap}
+#panel .card .ct{font-size:9.6px}
+.card.p0{--art:url("../assets/cards/0.webp")}.card.p1{--art:url("../assets/cards/1.webp")}.card.p2{--art:url("../assets/cards/2.webp")}.card.p3{--art:url("../assets/cards/3.webp")}
+.card.p4{--art:url("../assets/cards/4.webp")}.card.p5{--art:url("../assets/cards/5.webp")}.card.pscorch,.card.a-scorch{--art:url("../assets/cards/scorch.webp")}.card.prattle{--art:url("../assets/cards/rattle.webp")}
+.card.a-tyres{--art:url("../assets/cards/tyres.webp")}.card.a-blower{--art:url("../assets/cards/blower.webp")}.card.a-plating{--art:url("../assets/cards/plating.webp")}.card.a-brakes{--art:url("../assets/cards/brakes.webp")}
+.card.a-radiator{--art:url("../assets/cards/radiator.webp")}.card.a-towchain{--art:url("../assets/cards/towchain.webp")}.card.a-scavenger{--art:url("../assets/cards/scavenger.webp")}.card.a-gearbox{--art:url("../assets/cards/gearbox.webp")}
+.card.a-bedframe{--art:url("../assets/cards/bedframe.webp")}.card.a-bigtyre{--art:url("../assets/cards/bigtyre.webp")}.card.a-rocket{--art:url("../assets/cards/rocket.webp")}.card.a-sail{--art:url("../assets/cards/sail.webp")}
+.card.a-harpoon{--art:url("../assets/cards/harpoon.webp")}.card.a-skids{--art:url("../assets/cards/skids.webp")}
+/* a part has words under it, so its picture sits higher, on ink */
+.card.garage,.card.garage.sponsor{background:var(--art) 50% -15px/112% auto no-repeat padding-box,linear-gradient(var(--ink),var(--ink)) padding-box,var(--frame,var(--plate)) 50%/cover border-box,#ffeccb}
+.card.garage.sponsor{--frame:url("../assets/cards/tex-teal.webp")}.card.garage.curse{--frame:url("../assets/cards/tex-rust.webp");filter:none;box-shadow:inset 0 0 0 2px var(--ink),0 0 0 1px var(--ink)}
+.card.garage .ct{order:3;min-height:24px;display:flex;align-items:center;justify-content:center;white-space:normal;padding:2px 2px 3px;font-size:9px;letter-spacing:0}
+.card.garage .chips{position:relative;z-index:1;margin:0;padding:2px 1px;align-self:stretch;background:var(--ink)}
+.card.garage.long .cv,#panel .card.garage.long .cv{font-size:17px!important}
+.chip{font:700 10px/1.1 var(--text);letter-spacing:0;padding:1px 3px;border-radius:4px}
+.card .pip{z-index:2;color:#fff;text-shadow:0 1px 3px #000}
+.card.sel{outline-color:#35c8b8}
+.drawpile{border:4px solid transparent;border-radius:8px;overflow:visible;background:url("../assets/cards/back.svg") 50%/cover no-repeat padding-box,url("../assets/cards/tex-red.webp") 50%/cover border-box;box-shadow:inset 0 0 0 2px var(--ink),0 0 0 1px var(--ink),3px 3px 0 1px #6a2420,6px 6px 0 1px #4a1a1a}
+.drawpile .dp-face{inset:auto 2px 2px;height:17px;background:var(--ink);letter-spacing:.2px;text-transform:none;font:400 10.5px/1 var(--sten);color:#ffc02a}
+.drawpile .dp-cnt{font-weight:400;color:var(--ink);border-color:var(--ink)}
+.hpip{border-radius:3px;width:16px;background:linear-gradient(180deg,#ffd23a,#ff7a1e 45%,#d8322a);border:2px solid var(--ink);box-shadow:none}
+.hpip.empty{background:#20121b}
+.cornerbadge .disc{fill:#ffeccb}.cornerbadge .num{fill:var(--ink)}.cornerbadge text{font-weight:400}
+
+/* ---------- the vehicles on cards and screens ---------- */
+.rigpic{position:relative;width:100%;height:100%;isolation:isolate}
+.rigpic img{display:block;width:100%;height:100%;object-fit:contain}
+.rigpic i{position:absolute;inset:0;mix-blend-mode:multiply}
+.styles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.style{position:relative;font-family:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:62px;padding:2px 2px 3px;border:3px solid var(--ink);border-radius:9px;background:#5a3647;color:var(--paper);cursor:pointer;overflow:hidden}
+.style .rigpic{flex:1;min-height:0}
+.style span{max-width:100%;font:600 11px/1.1 var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.style.sel{border-color:var(--paper);background:#d97a2c;box-shadow:0 0 0 2px var(--ink)}
+.swatches{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+.swatch{height:38px;border:3px solid var(--ink);border-radius:8px;background:linear-gradient(#fff3,#fff0 40%,#0002),var(--c);cursor:pointer}
+.swatch.sel{border-color:var(--paper);box-shadow:0 0 0 3px var(--ink);transform:scale(1.06)}
+.boardthumb{display:block;width:100%;height:100%;object-fit:cover}
+.tm-art .boardthumb{height:auto}
+#stage+#raceload{z-index:200}
+
+/* ---------- title: Under the Hull ----------
+   One picture for each way up (bakery/front.py). The car and its dust are separate, laid on the picture in percent of it.
+   js/intro.js adds .rev, .off and .hide, in that order. */
+#stage{position:fixed;inset:0;z-index:310;cursor:pointer;overflow:hidden;background:#17566f;transition:opacity .4s ease;user-select:none;-webkit-tap-highlight-color:transparent;outline:0}
+#stage.hide{opacity:0;pointer-events:none}
+#stage .ts-pic{position:absolute;left:0;top:0;width:max(100vw,177.78vh);aspect-ratio:16/9;transform:translate(calc((100vw - 100%)*.1),calc((100vh - 100%)*.8));background:url("../assets/title/ship-wide.webp") 0 0/100% 100%}
+#stage .ts-rig{position:absolute;inset:0;animation:ts-in 1.5s cubic-bezier(.15,.7,.3,1) both}
+#stage .ts-rig i{position:absolute;background-size:100% 100%}
+#stage .ts-car{animation:idle .16s linear infinite}
+#stage .ts-dust{transform-origin:100% 100%;animation:ts-settle 2.6s ease-out both}
+#start{position:absolute;left:81%;bottom:max(6vh,env(safe-area-inset-bottom));translate:-50% 0;white-space:nowrap;padding:.62em 1.15em .66em;color:#fff0d2;background:#3a1626;font:400 clamp(21px,3.7vh,40px)/1 var(--sten);clip-path:polygon(.36em 0,calc(100% - .36em) 0,100% .36em,100% calc(100% - .36em),calc(100% - .36em) 100%,.36em 100%,0 calc(100% - .36em),0 .36em);transition:opacity .25s;animation:ts-beat 1.9s ease-in-out infinite}
+#stage:focus-visible #start{background:#7a2a18}
+#stage.rev #start{opacity:0}
+#stage.rev .ts-car{animation-duration:.07s}
+#stage.rev .ts-dust{animation:ts-puff .9s ease-out both}
+#stage.off .ts-rig{animation:ts-go .6s cubic-bezier(.5,0,.9,.6) forwards}
+@media (max-aspect-ratio:4/3){#start{left:50%}#stage .ts-pic{width:max(100vw,50vh);aspect-ratio:1/2;transform:translate(calc((100vw - 100%)*.3),calc((100vh - 100%)*.62));background-image:url("../assets/title/ship-tall.webp")}}
+/* front: written by bakery/front_pack.py */
+#stage .ts-car{left:43.96%;top:75.00%;width:13.12%;aspect-ratio:252/129;background-image:url("../assets/title/car-wide.webp")}#stage .ts-dust{left:32.92%;top:78.43%;width:14.95%;aspect-ratio:287/105;background-image:url("../assets/title/dust-wide.webp")}
+@media (max-aspect-ratio:4/3){#stage .ts-car{left:50.19%;top:62.82%;width:25.83%;aspect-ratio:279/127;background-image:url("../assets/title/car-tall.webp")}#stage .ts-dust{left:32.22%;top:64.91%;width:23.52%;aspect-ratio:254/96;background-image:url("../assets/title/dust-tall.webp")}}
+#raceload .rl-racer{aspect-ratio:343/248}
+/* end of front */
+@keyframes ts-in{from{transform:translateX(-85%)}}
+@keyframes ts-settle{0%,50%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.25,1.5)}}
+@keyframes ts-puff{from{opacity:0;transform:scale(.2,.4)}to{opacity:1;transform:scale(1.15,1.3)}}
+@keyframes ts-beat{0%,100%{transform:none}50%{transform:scale(1.035)}}
+@keyframes ts-go{to{transform:translateX(105%)}}
+@media (prefers-reduced-motion:reduce){#stage *{animation:none!important}#stage .ts-dust{opacity:0}}
+.logo-h1{display:block;font-size:0!important;line-height:0!important}
+.logo-h1 img{width:min(100%,360px);margin:0 auto;display:block}
+
+/* ---------- before a race: Ship's Shadow ----------
+   The ship is out of the picture; its shadow is not, and the track's name is sunlight cut through it. The sand is there twice:
+   without the shadow underneath, with it on top, so the shadow can move off when the race is ready. A small car crosses as it loads (--p, js/game.js). */
+.gantry{display:flex;gap:clamp(10px,1.6vh,18px)}
+.lamp{width:clamp(22px,3.4vh,38px);aspect-ratio:1;border-radius:50%;background:#2a0f22;border:4px solid #8a4a4e;transition:background .15s}
+.lamp.on{background:#ff4a2a;border-color:#ffd9a0;box-shadow:0 0 20px rgba(255,90,42,.8)}
+#raceload{--shade:url("../assets/title/shade-wide.webp");--lit:url("../assets/title/lit-wide.webp");overflow:hidden;background:#f59a36 var(--lit) 50% 70%/cover}
+#raceload::before{content:"";position:absolute;inset:0;background:var(--shade) 50% 70%/cover;transition:transform .5s ease-in,opacity .45s ease-in}
+#raceload.done::before{transform:translateX(-14%);opacity:0}
+#raceload .rl-racer{position:absolute;left:0;top:clamp(4px,6vh,90px);width:max(15vw,19vh);background:url("../assets/title/racer.webp") 0 0/100% 100%;transform:translateX(calc(-60% + var(--p,0)*92vw))}
+#raceload .rl-hull{position:absolute;left:0;right:0;bottom:0;height:42vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.9vh,22px);padding-bottom:max(1vh,env(safe-area-inset-bottom))}
+#raceload.done .rl-hull{opacity:0;transition:opacity .2s}
+#raceload .rl-track{max-width:68vw;padding:0;letter-spacing:.5px;text-transform:none;text-wrap:balance;font:400 clamp(30px,min(11vh,7.4vw),124px)/1 var(--sten);text-shadow:none;color:#fff0d0}
+#raceload .rl-sub,.load-status{max-width:70vw;margin:0;padding:0;letter-spacing:.2px;text-transform:none;text-align:center;font:600 clamp(15px,2.3vh,25px)/1.35 var(--text);color:#ffe3b8}
+@media (max-aspect-ratio:4/3){#raceload{--shade:url("../assets/title/shade-tall.webp");--lit:url("../assets/title/lit-tall.webp")}
+  #raceload .rl-racer{width:34vw;top:max(1vh,env(safe-area-inset-top))}#raceload .rl-hull{height:43vh}#raceload .rl-track{max-width:74vw;font-size:clamp(30px,min(6vh,11.5vw),84px)}#raceload .rl-sub,.load-status{max-width:72vw}}
+@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px) rotate(-.3deg)}}
+
+/* ---------- wipeout ---------- */
+.spinart{height:170px;margin:0 0 14px;border-radius:8px;overflow:hidden;border:3px solid var(--ink);background:url("../assets/title/yard.webp") 50% 100%/cover}
+#spinModal .spinart img{height:86%;width:auto;margin:0 auto;border:0;box-shadow:none;animation:tumble .9s cubic-bezier(.3,.7,.5,1.2) both}
+@keyframes tumble{0%{transform:translate(-120px,-120px) rotate(-20deg)}60%{transform:translate(8px,22px) rotate(205deg)}80%{transform:translate(14px,8px) rotate(172deg)}100%{transform:translate(16px,18px) rotate(180deg)}}
+#spinModal .spinsub{font:15px/1.45 var(--text);color:var(--cream)}
+@media (prefers-reduced-motion:reduce){#spinModal .spinart img{animation:none;transform:translate(16px,18px) rotate(180deg)}}
+
+/* ---------- the phone ---------- */
+.hr-cls .rigpic{height:84px;margin-bottom:4px}
+#hdr .who{letter-spacing:.3px;text-transform:none;font-weight:400;font-size:19px}
+#hdr .num{border-radius:8px;font-weight:400;font-size:18px;border-color:var(--ink);box-shadow:none;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+#hdr .sub{letter-spacing:.2px;text-transform:none;font:13px var(--text)}
+#strip .t{border-color:var(--ink);background:#46293a}#strip .t .v{font-weight:400;font-size:20px;letter-spacing:.3px}#strip .t.corner .v{font-size:17px}
+#strip .t .l{letter-spacing:.2px;text-transform:none;font:12px var(--text)}
+#radioToggle,#radioBody{font:13px/1.6 var(--text)}
+#join p{font-size:15px}
+#hubNote{letter-spacing:.2px;text-transform:none;font:600 14px/1.2 var(--text)}
+.brief-card{min-height:0;width:min(100%,290px);border:4px solid var(--ink);border-radius:9px}
+.bc-event{background:var(--plate) 50%/cover;color:var(--ink)}
+.bc-wx{background:url("../assets/cards/tex-teal.webp") 50%/cover;color:#fff6e0}
+.bc-kind,.bc-name{letter-spacing:.3px;text-transform:none}.bc-kind{font:600 14px/1.2 var(--text)}.bc-name{font-weight:400;font-size:24px}
+.bc-text,.bc-foot,.bc-flavor{font:15px/1.45 var(--text);letter-spacing:0;text-transform:none}
+.bc-flavor{font-size:13.5px;opacity:.85}
+
+/* one screen: the Deck gauge opens the same page as the pile, so the hand gets the room */
+@media (max-height:900px){.solo>#panel #drawpileslot{display:none}.solo #panel .phase-hint{margin-bottom:8px}}
+
+/* ---------- index.html on a wide screen: the board beside the cards ---------- */
+@media (min-width:640px) and (min-aspect-ratio:1/1){
+  .solo{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,30vw,460px);grid-template-rows:auto auto minmax(0,1fr) auto}
+  .solo #topbar{grid-column:1/-1}
+  .solo #trackwrap{grid-column:1;grid-row:2/4;min-height:0;display:flex}
+  .solo #trackwrap>svg{width:100%;height:100%}
+  .solo #gauges{grid-column:2;grid-row:2}
+  .solo #panel{grid-column:2;grid-row:3;min-height:0;padding-bottom:0}
+  /* a mouse cannot swipe the hand along: it wraps, and the button waits at the bottom */
+  .solo #hand,.solo #played{flex-wrap:wrap}
+  .solo #panel>.btnrow:last-child{position:sticky;bottom:0;z-index:5;padding:10px 0 14px;background:linear-gradient(transparent,var(--tarmac) 24%)}
+  .solo #logwrap{position:relative;grid-column:1/-1;grid-row:4}
+}
+@media (max-height:430px) and (min-width:640px){
+  .solo #topbar{padding:3px 10px}.solo #topbar .badge{display:none}.solo #logwrap{display:none}.solo #gauges{padding:4px;gap:4px}.solo .gauge{padding:2px}.solo .gauge .val{font-size:17px}
+  .solo #panel{padding:7px 10px 0}.solo #geargate{margin:2px 0 6px}.solo .gearopt{width:46px;height:46px;font-size:21px}.solo .gearopt small{font-size:9.5px}.solo #panel>.btnrow:last-child{padding:6px 0 7px}
+}
+/* a very small screen: the first two lines of the advice, and a shorter board, so the cards are in sight */
+@media (max-height:620px){
+  .solo #panel .phase-hint,.solo #panel>.forecast{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .solo #panel>.forecast{padding:6px 10px 0;border-bottom-width:6px;border-bottom-color:transparent}
+}
+@media (max-height:620px) and (max-aspect-ratio:1/1){.solo #tracksvg{height:33dvh}.solo #gauges{padding:4px 6px}}
+@media (max-width:400px){.solo #topbar{gap:7px;padding-left:9px;padding-right:9px}.solo #topbar h1{font-size:17px;line-height:1;text-wrap:balance}.solo #topbar .hdrtext{flex:1 1 0}.solo .pos-chip{width:16px;height:16px}.solo #standings{flex-wrap:nowrap;gap:3px;max-width:none}}
+
+/* ---------- the driver's seat on the one-screen page (js/seat-solo.js) ---------- */
+.solo #trackwrap{position:relative}
+.solo .seatview{position:absolute;inset:0;width:100%;height:100%;display:block}
+#seatbtn{position:absolute;z-index:6;right:10px;bottom:10px;min-height:44px;padding:9px 14px;border:3px solid var(--ink);border-radius:9px;cursor:pointer;
+  font:700 14px/1.2 var(--text);color:#fff4dd;background:#1f6f78;box-shadow:0 3px 0 var(--ink)}
+#seatbtn[hidden]{display:none}
+#seatbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+@media (max-width:639px),(max-height:430px){#seatbtn{right:6px;bottom:6px;padding:7px 11px;font-size:13px;border-width:2px}}
